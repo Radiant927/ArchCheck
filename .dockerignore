@@ -1,0 +1,42 @@
+# Build context for the root Dockerfile (AgentArts runtime image)
+.git
+.claude
+.streamlit
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+**/*.pyc
+**/*.pyo
+
+# The Streamlit app, viewer sources and presentation assets stay out of the image
+/app.py
+web
+web-ifc-viewer
+ifc-demo
+presentation
+论文
+tests
+docs
+portal
+scripts
+*.mp4
+*.log
+
+# Large/irrelevant BIM samples
+bim/samples
+bim/NTU
+bim/test-suites
+bim/*.ifc
+
+# Knowledge base: ship text corpus only, never the PDFs or semantic index
+data/rag_kb/**/*.pdf
+data/rag_kb/_semantic
+data/rag_kb/SG_Paid_Index
+
+# Secrets
+llm/local_config.json
+.env
+.env.*

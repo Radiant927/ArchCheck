@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #10141d; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<iframe id="vr-frame" allow="fullscreen; pointer-lock; xr-spatial-tracking"></iframe>
+<script>
+const frame = document.getElementById("vr-frame");
+let lastUrl = "";
+let lastCmd = "";
+let pendingCmd = null;
+
+function send(msg) { window.parent.postMessage(msg, "*"); }
+function setHeight(h) {
+  send({ isStreamlitMessage: true, type: "streamlit:setFrameHeight", height: h || 800 });
+}
+function forward(cmd) {
+  if (!cmd) return;
+  pendingCmd = cmd;
+  try { frame.contentWindow.postMessage(cmd, "*"); } catch (e) {}
+}
+frame.addEventListener("load", () => {
+  if (pendingCmd) {
+    try { frame.contentWindow.postMessage(pendingCmd, "*"); } catch (e) {}
+  }
+});
+
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || typeof d !== "object") return;
+  if (d.type === "streamlit:render") {
+    const args = d.args || {};
+    const url = args.url || "";
+    if (url && url !== lastUrl) {
+      lastUrl = url;
+      frame.src = url;
+    }
+    const cmdStr = args.command || "";
+    if (cmdStr && cmdStr !== lastCmd) {
+      lastCmd = cmdStr;
+      try { forward(JSON.parse(cmdStr)); } catch (err) { pendingCmd = null; }
+    }
+    setHeight(args.height || 800);
+    return;
+  }
+  // VR -> platform
+  if (d.type === "vrReady" || d.type === "vrIssueLocated" || d.type === "vrModeChanged") {
+    send(d);
+  }
+});
+
+send({ isStreamlitMessage: true, type: "streamlit:componentReady", apiVersion: 1 });
+setHeight(800);
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>ArchCheck · VR 漫游原型</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden;
+      font-family: "Microsoft YaHei","PingFang SC",Inter,system-ui,sans-serif;
+      background: #10141d; color: #e8eef7; }
+    #app { position: relative; width: 100vw; height: 100vh; }
+    #scene { width: 100%; height: 100%; }
+    .topbar { position: absolute; top: 0; left: 0; right: 0; height: 50px;
+      display: flex; align-items: center; padding: 0 16px; gap: 10px;
+      background: rgba(16,20,29,.9); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,.07); z-index: 20; }
+    .topbar h1 { font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .topbar .model { font-size: 12px; color: #8fa1bb; max-width: 260px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .spacer { flex: 1; }
+    .btn { padding: 6px 12px; font-size: 12px; border-radius: 5px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.08);
+      color: #e8eef7; font-weight: 500; white-space: nowrap; }
+    .btn:hover { background: rgba(255,255,255,.16); }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn.primary:hover { background: #1d4ed8; }
+    .btn.active { background: #0e7490; border-color: #22d3ee; color: #fff; }
+    .btn:disabled { opacity: .45; cursor: default; }
+    select { font-size: 12px; color: #e8eef7; background: #20263a;
+      border: 1px solid rgba(255,255,255,.14); border-radius: 5px;
+      padding: 5px 8px; max-width: 200px; cursor: pointer; outline: none; }
+    .nav-label { font-size: 12px; color: #8fa1bb; }
+    .toolbar { position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+      background: rgba(16,20,29,.88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.08); border-radius: 7px; z-index: 20; }
+    .sep { width: 1px; height: 20px; background: rgba(255,255,255,.14); }
+    #hint { position: absolute; left: 16px; bottom: 44px; z-index: 20;
+      max-width: 330px; padding: 10px 14px; border-radius: 7px;
+      background: rgba(16,20,29,.82); font-size: 12px; line-height: 1.7;
+      color: #a9b8cd; border: 1px solid rgba(255,255,255,.07); }
+    #hint b { color: #e8eef7; font-weight: 600; }
+    #status { position: absolute; left: 16px; bottom: 14px; z-index: 20;
+      font-size: 12px; color: #8fa1bb; background: rgba(16,20,29,.75);
+      padding: 6px 12px; border-radius: 5px; }
+    #mode-badge { position: absolute; right: 16px; top: 60px; z-index: 20;
+      font-size: 12px; padding: 6px 12px; border-radius: 5px;
+      background: rgba(14,116,144,.85); color: #fff; font-weight: 600; }
+    #vr-slot { display: inline-flex; }
+    #vr-slot button { font-size: 12px !important; padding: 6px 12px !important;
+      border-radius: 5px !important; border: 1px solid #22d3ee !important;
+      background: #0e7490 !important; color: #fff !important;
+      font-family: inherit !important; cursor: pointer !important; }
+    #vr-slot button:disabled { background: #26303f !important;
+      border-color: #38475c !important; color: #8fa1bb !important; }
+    #loading { position: absolute; inset: 0; display: flex; align-items: center;
+      justify-content: center; flex-direction: column; gap: 12px; z-index: 50;
+      background: #10141d; font-size: 13px; color: #a9b8cd; }
+    .spinner { width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.12); border-top-color: #22d3ee;
+      animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading.error { color: #f87171; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/",
+        "three/examples/jsm/utils/BufferGeometryUtils": "./vendor/addons/utils/BufferGeometryUtils.js",
+        "web-ifc": "./vendor/web-ifc/web-ifc-api.js"
+      }
+    }
+  </script>
+</head>
+<body>
+<div id="app">
+  <div id="loading"><div class="spinner"></div><div id="loading-text">加载 VR 资产…</div></div>
+  <div class="topbar">
+    <h1>🥽 ArchCheck VR</h1>
+    <span class="model" id="model-name">—</span>
+    <div class="spacer"></div>
+    <a class="btn" id="back-link" href="/viewer/" target="_top">返回平台</a>
+    <span id="vr-slot"></span>
+  </div>
+  <div class="toolbar">
+    <span class="nav-label" id="floor-label">楼层</span>
+    <select id="floor-select" title="选择楼层（1–9 快速切换，0 全部）"></select>
+    <span class="sep"></span>
+    <button class="btn active" id="btn-bird">🐦 鸟瞰</button>
+    <button class="btn" id="btn-fp">🚶 第一人称</button>
+    <button class="btn" id="btn-entry">🏠 入口</button>
+    <button class="btn" id="btn-reset">↺ 复位视角</button>
+    <span class="sep"></span>
+    <button class="btn" id="btn-hint">❓ 操作提示</button>
+  </div>
+  <div id="mode-badge">鸟瞰</div>
+  <div id="hint" style="display:none;">
+    <b>鸟瞰</b>：左键旋转 · 右键平移 · 滚轮缩放<br/>
+    <b>第一人称</b>：点击画面锁定鼠标（嵌入页面可直接拖动看四周）→ <b>WASD</b> 移动 · <b>Shift</b> 加速 · <b>双击</b>瞬移到目标点 · <b>1–9</b> 切换楼层 · <b>0</b> 全部楼层 · <b>Esc</b> 释放鼠标<br/>
+    <b>VR</b>：支持 WebXR 的设备点右上角 <b>ENTER VR</b>；手柄射线 + 扳机瞬移，摇杆左右 30° 快转。
+  </div>
+  <div id="status">准备中…</div>
+  <div id="scene"></div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

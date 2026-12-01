@@ -1,0 +1,16 @@
+streamlit>=1.28.0
+Pillow>=10.0.0
+opencv-python>=4.8.0
+matplotlib>=3.7.0
+python-pptx>=0.6.21
+ifcopenshell
+openai
+anthropic
+
+# RAG knowledge base tooling (scripts/rag_kb/)
+pypdf
+pymupdf
+rapidocr_onnxruntime
+numpy
+# BIM egress graph (real travel distance)
+networkx

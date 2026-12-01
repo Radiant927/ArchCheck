@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d1117; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<iframe id="viewer-frame"></iframe>
+<script>
+const frame = document.getElementById("viewer-frame");
+let lastUrl = "";
+let lastCmd = "";
+let pendingCmd = null;
+// The viewer iframe often finishes loading while its tab is hidden (display:none):
+// the camera then fits a 0-sized canvas and the model looks invisible until a
+// layout change. Re-fit whenever the iframe becomes visible with a model loaded.
+let isVisible = false;
+function fitWhenVisible() {
+  if (!isVisible) return;
+  try { frame.contentWindow.postMessage({ type: "fitAll" }, "*"); } catch (e) {}
+}
+const _io = new IntersectionObserver((entries) => {
+  for (const en of entries) {
+    const now = en.isIntersecting && en.intersectionRatio > 0;
+    if (now && !isVisible) { isVisible = true; fitWhenVisible(); }
+    else if (!now) { isVisible = false; }
+  }
+}, { threshold: 0.01 });
+
+function send(msg) { window.parent.postMessage(msg, "*"); }
+function setHeight(h) {
+  send({ isStreamlitMessage: true, type: "streamlit:setFrameHeight", height: h || 800 });
+}
+function forwardCmd(obj) {
+  if (!obj) return;
+  pendingCmd = obj;
+  try { frame.contentWindow.postMessage(obj, "*"); } catch (e) {}
+}
+frame.addEventListener("load", () => {
+  if (pendingCmd) {
+    try { frame.contentWindow.postMessage(pendingCmd, "*"); } catch (e) {}
+  }
+});
+function broadcastToSiblings(msg) {
+  try {
+    const frames = window.parent.frames;
+    for (let i = 0; i < frames.length; i++) {
+      try {
+        const w = frames[i];
+        if (w !== window) w.postMessage(msg, "*");
+      } catch (e) {}
+    }
+  } catch (e) {}
+}
+
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || typeof d !== "object") return;
+  if (d.type === "streamlit:render") {
+    const args = d.args || {};
+    const url = args.url || "";
+    if (url && url !== lastUrl) {
+      lastUrl = url;
+      frame.src = url;
+    }
+    const cmd = args.command || "";
+    if (cmd && cmd !== lastCmd) {
+      lastCmd = cmd;
+      try { forwardCmd(JSON.parse(cmd)); } catch (e) {}
+    }
+    setHeight(args.height || 800);
+    return;
+  }
+  // viewer -> Python: forward to the app and the hidden bridge
+  if (d.type === "elementClicked" || d.type === "elementUnclicked" ||
+      d.type === "viewerReady" || d.type === "modelReady") {
+    send(d);
+    broadcastToSiblings(d);
+    if (d.type === "modelReady") setTimeout(fitWhenVisible, 150);
+    return;
+  }
+  // app/bridge -> viewer: forward into the nested viewer
+  const commands = ["highlight", "gotoFloor", "gotoRoom", "enterRoom", "fitAll",
+                    "showFloor", "clearHighlight", "ping", "getNavTree",
+                    "getFloorNames", "loadIfc"];
+  if (commands.includes(d.type)) {
+    try { frame.contentWindow.postMessage(d, "*"); } catch (e) {}
+  }
+});
+
+send({ isStreamlitMessage: true, type: "streamlit:componentReady", apiVersion: 1 });
+setHeight(800);
+_io.observe(frame);
+</script>
+</body>
+</html>
