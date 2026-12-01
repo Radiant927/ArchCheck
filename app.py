@@ -2145,13 +2145,13 @@ elif st.session_state.page == "results":
                         f'</div>',
                         unsafe_allow_html=True)
 
-                    gids = iss.get("element_global_ids", [])
-                    if gids:
-                        def _go_issue(_i=iss, _rg=room_gids, _gb=gid_bbox, _rh=room_hull):
-                            _h, _c = _goto_target_for_issue(_i, _rg, _gb, _rh)
-                            st.session_state["3d_cmd"] = json.dumps(_c, ensure_ascii=False) if _c else ""
-                        st.button(T["btn_locate_3d"], key=f"{key_prefix}3d_{rule_id}_{idx}_{j}",
-                                  on_click=_go_issue)
+                    # 展开明细里逐条定位：有构件 GlobalId 精确定位，
+                    # 没有则按房间/楼层兜底（本地引擎的结果不带 gid）。
+                    def _go_issue(_i=iss, _rg=room_gids, _gb=gid_bbox, _rh=room_hull):
+                        _h, _c = _goto_target_for_issue(_i, _rg, _gb, _rh)
+                        st.session_state["3d_cmd"] = json.dumps(_c, ensure_ascii=False) if _c else ""
+                    st.button(T["btn_locate_3d"], key=f"{key_prefix}3d_{rule_id}_{idx}_{j}",
+                              on_click=_go_issue)
                     _render_trace(iss, f"{key_prefix}_{rule_id}_{idx}_{j}")
 
     def _render_summary_bar(summary):
