@@ -1,0 +1,70 @@
+{
+  "category": "Singapore — Paid Standards (Priority 1, metadata + citation pointers only)",
+  "subcategory": "Structural — SS EN Eurocodes + National Annexes",
+  "documents": [
+    {
+      "id": "SG-P-SSEN1990",
+      "standard_no": "SS EN 1990:2008 + NA",
+      "name": "Basis of Structural Design (with Singapore National Annex)",
+      "name_zh": "结构设计基础（含新加坡国家附录）",
+      "authority": "Enterprise Singapore / SSC",
+      "year": 2008,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "en",
+      "source": "https://www.singaporestandardseshop.sg/",
+      "file": "",
+      "scope": "Base Eurocode 0.",
+      "notes": "Free NA preview available on eShop."
+    },
+    {
+      "id": "SG-P-SSEN1991",
+      "standard_no": "SS EN 1991 + NA",
+      "name": "Actions on Structures (loads) + NA",
+      "name_zh": "结构作用（荷载）",
+      "authority": "Enterprise Singapore / SSC",
+      "year": 2009,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "en",
+      "source": "https://www.singaporestandardseshop.sg/",
+      "file": "",
+      "scope": "Eurocode 1, several parts.",
+      "notes": ""
+    },
+    {
+      "id": "SG-P-SSEN1992",
+      "standard_no": "SS EN 1992-1-1:2008 + NA",
+      "name": "Design of Concrete Structures + NA",
+      "name_zh": "混凝土结构设计",
+      "authority": "Enterprise Singapore / SSC",
+      "year": 2008,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "en",
+      "source": "https://www.singaporestandardseshop.sg/Product/SSPdtDetail/90a81f90-f2fe-4ae9-a8b5-50c1ae5b89dd",
+      "file": "",
+      "scope": "Eurocode 2 + SG National Annex.",
+      "notes": ""
+    },
+    {
+      "id": "SG-P-SSEN1993",
+      "standard_no": "SS EN 1993 + NA",
+      "name": "Design of Steel Structures + NA",
+      "name_zh": "钢结构设计",
+      "authority": "Enterprise Singapore / SSC",
+      "year": 2008,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "en",
+      "source": "https://www.singaporestandardseshop.sg/",
+      "file": "",
+      "scope": "Eurocode 3.",
+      "notes": ""
+    }
+  ]
+}

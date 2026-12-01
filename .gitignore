@@ -61,8 +61,11 @@ presentation/**/test-suites/
 # Jupyter
 .ipynb_checkpoints/
 
-# RAG knowledge base (downloaded standards/statutes — large, regenerable)
-data/rag_kb/
+# RAG knowledge base — only the small text corpus + indexes ship with the repo;
+# PDFs and the semantic embedding index are large and regenerable.
+data/rag_kb/**/*.pdf
+data/rag_kb/**/*.npz
+data/rag_kb/_semantic/chunks.json
 
 # Local-only Claude Code settings (per-machine, not shared)
 .claude/settings.local.json
@@ -75,7 +78,10 @@ bim/*.ifc
 /presentation/
 /论文/
 /docs/
-/scripts/
+# Only the knowledge-base tooling under scripts/ ships; the rest are one-off
+# analysis / benchmark / diagnostic scripts.
+/scripts/*
+!/scripts/rag_kb/
 /bim/test-suites/
 /bim/NTU/
 /bim/samples/*.ifc

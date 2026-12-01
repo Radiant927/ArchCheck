@@ -1,0 +1,22 @@
+{
+  "category": "China — Detailed Design Standards (Priority 1, paid; mandatory clauses superseded)",
+  "subcategory": "Deprecated — DO NOT ingest",
+  "documents": [
+    {
+      "id": "CN-GB50045",
+      "standard_no": "GB 50045-95",
+      "name": "高层民用建筑设计防火规范",
+      "name_en": "High-rise Civil Building Fire Protection (REPLACED)",
+      "authority": "住建部",
+      "year": 1995,
+      "status": "deprecated",
+      "priority": 1,
+      "access": "-",
+      "language": "zh",
+      "source": "",
+      "file": "",
+      "scope": "Replaced by GB 50016-2014 since 2015.",
+      "notes": "Must be excluded from KB and purged from any corpus."
+    }
+  ]
+}

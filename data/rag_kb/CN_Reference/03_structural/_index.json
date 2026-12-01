@@ -1,0 +1,70 @@
+{
+  "category": "China — Detailed Design Standards (Priority 1, paid; mandatory clauses superseded)",
+  "subcategory": "Structural Design (for CN-SG Eurocode comparison)",
+  "documents": [
+    {
+      "id": "CN-GB50010",
+      "standard_no": "GB 50010-2010",
+      "name": "混凝土结构设计规范",
+      "name_en": "Concrete Structures",
+      "authority": "住建部",
+      "year": 2010,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "zh",
+      "source": "",
+      "file": "",
+      "scope": "Concrete design (compare with SS EN 1992).",
+      "notes": ""
+    },
+    {
+      "id": "CN-GB50017",
+      "standard_no": "GB 50017-2017",
+      "name": "钢结构设计标准",
+      "name_en": "Steel Structures",
+      "authority": "住建部",
+      "year": 2017,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "zh",
+      "source": "",
+      "file": "",
+      "scope": "Steel design (compare with SS EN 1993).",
+      "notes": ""
+    },
+    {
+      "id": "CN-GB50011",
+      "standard_no": "GB 50011-2010 (2016年版)",
+      "name": "建筑抗震设计规范",
+      "name_en": "Seismic Design",
+      "authority": "住建部",
+      "year": 2010,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "zh",
+      "source": "",
+      "file": "",
+      "scope": "Seismic design.",
+      "notes": ""
+    },
+    {
+      "id": "CN-GB50009",
+      "standard_no": "GB 50009-2012",
+      "name": "建筑结构荷载规范",
+      "name_en": "Structural Loads",
+      "authority": "住建部",
+      "year": 2012,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "zh",
+      "source": "",
+      "file": "",
+      "scope": "Loads (compare with SS EN 1991).",
+      "notes": ""
+    }
+  ]
+}

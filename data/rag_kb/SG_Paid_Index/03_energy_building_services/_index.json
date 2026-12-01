@@ -1,0 +1,22 @@
+{
+  "category": "Singapore — Paid Standards (Priority 1, metadata + citation pointers only)",
+  "subcategory": "Energy / Building Services",
+  "documents": [
+    {
+      "id": "SG-P-SS530",
+      "standard_no": "SS 530:2024 (ex CP 24)",
+      "name": "Code of Practice for Energy Efficiency of Building Services & Equipment",
+      "name_zh": "建筑机电设备能效规范",
+      "authority": "Enterprise Singapore / SSC",
+      "year": 2024,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "en",
+      "source": "https://www.singaporestandardseshop.sg/",
+      "file": "",
+      "scope": "Energy efficiency for building services.",
+      "notes": ""
+    }
+  ]
+}

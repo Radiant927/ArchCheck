@@ -1,0 +1,54 @@
+{
+  "category": "Singapore — Free Core (Priority 0, full text)",
+  "subcategory": "Fire Safety (SCDF)",
+  "documents": [
+    {
+      "id": "SG-FC-001",
+      "standard_no": "Fire Code 2023",
+      "name": "Code of Practice for Fire Precautions in Buildings, 2023 Edition",
+      "name_zh": "新加坡防火规范 2023（防火建筑预防措施实施规程）",
+      "authority": "SCDF",
+      "year": 2023,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "en",
+      "source": "https://www.scdf.gov.sg/docs/default-source/fire-safety-docs/firecode-2023-111220241013.pdf",
+      "file": "Fire_Code_2023.pdf",
+      "scope": "Means of escape, fire compartmentation, firefighting systems, emergency lighting (Ch.8), special installations (Ch.10). ~20MB free PDF.",
+      "notes": "Downloaded — verified direct SCDF link (20.6 MB). Amendment circulars on SCDF page."
+    },
+    {
+      "id": "SG-FSA-001",
+      "standard_no": "Fire Safety Act 1993",
+      "name": "Fire Safety Act",
+      "name_zh": "消防安全法",
+      "authority": "SCDF / SSO",
+      "year": 1993,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "en",
+      "source": "https://sso.agc.gov.sg/Act/FSA1993",
+      "file": "Fire_Safety_Act_1993.txt",
+      "scope": "Statutory basis of fire safety compliance.",
+      "notes": "Extracted from SSO via scripts/rag_kb/sso_html_to_txt.py."
+    },
+    {
+      "id": "SG-CPFPRTS-001",
+      "standard_no": "CPFPRTS 2022",
+      "name": "Code of Practice for Fire Precautions in Rapid Transit Systems",
+      "name_zh": "轨道交通消防预防措施实施规程",
+      "authority": "SCDF",
+      "year": 2022,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "en",
+      "source": "https://www.scdf.gov.sg/fire-safety-services-listing/downloads/acts-codes-and-regulations",
+      "file": "CPFPRTS_2022.pdf",
+      "scope": "Fire precautions for rapid transit systems (optional, low priority).",
+      "notes": "Optional add-on."
+    }
+  ]
+}

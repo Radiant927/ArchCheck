@@ -1,0 +1,54 @@
+{
+  "category": "Singapore — Free Core (Priority 0, full text)",
+  "subcategory": "Sustainability / Energy",
+  "documents": [
+    {
+      "id": "SG-SUS-001",
+      "standard_no": "Code for Environmental Sustainability 2021",
+      "name": "Code for Environmental Sustainability of Buildings (4th Edition)",
+      "name_zh": "建筑环境可持续性规范",
+      "authority": "BCA",
+      "year": 2021,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "en",
+      "source": "https://isomer-user-content.by.gov.sg/338/e10c055b-7b54-4405-852b-fa3f661af697/es-code_reg-2008_edition-4-0.pdf",
+      "file": "Code_for_Environmental_Sustainability_4thEd_2021.pdf",
+      "scope": "Minimum environmental sustainability requirements for new/retrofitted buildings.",
+      "notes": "Downloaded — verified direct BCA link (6.2 MB)."
+    },
+    {
+      "id": "SG-GM-001",
+      "standard_no": "BCA Green Mark 2021",
+      "name": "Green Mark 2021 certification scheme",
+      "name_zh": "绿标认证 2021",
+      "authority": "BCA",
+      "year": 2021,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "en",
+      "source": "https://isomer-user-content.by.gov.sg/338/bc0b38fc-0845-4010-bfe8-85c4cae36ad9/bca-green-mark-certification-requirement-for-gls-site_-2-dec-2022_final.pdf",
+      "file": "Green_Mark_2021_GLS_Certification_Jun2022.pdf",
+      "scope": "Green building certification criteria, technical guides.",
+      "notes": "Downloaded — GLS certification requirement doc (6 pages, 1.0 MB). Full Green Mark 2021 criteria on BCA page."
+    },
+    {
+      "id": "SG-SUS-003",
+      "standard_no": "SL/BCA1989-S199-2008",
+      "name": "Building Control (Environmental Sustainability) Regulations 2008",
+      "name_zh": "建筑控制（环境可持续性）条例 2008",
+      "authority": "BCA / SSO",
+      "year": 2008,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "en",
+      "source": "https://sso.agc.gov.sg/SL/BCA1989-S199-2008",
+      "file": "Building_Control_Environmental_Sustainability_Regs_2008.txt",
+      "scope": "Mandatory environmental sustainability requirements under the Building Control Act.",
+      "notes": "Extracted from SSO via sso_html_to_txt.py."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "category": "China — Detailed Design Standards (Priority 1, paid; mandatory clauses superseded)",
+  "subcategory": "Electrical Distribution",
+  "documents": [
+    {
+      "id": "CN-GB50054",
+      "standard_no": "GB 50054-2011",
+      "name": "低压配电设计规范",
+      "name_en": "Low-voltage Electrical Installations",
+      "authority": "住建部",
+      "year": 2011,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "zh",
+      "source": "",
+      "file": "",
+      "scope": "Panel clearances, circuit load. 7 mandatory clauses; not superseded by GB55 series.",
+      "notes": ""
+    },
+    {
+      "id": "CN-GB50055",
+      "standard_no": "GB 50055-2011",
+      "name": "通用用电设备配电设计规范",
+      "name_en": "Electrical Distribution for General-purpose Equipment",
+      "authority": "住建部",
+      "year": 2011,
+      "status": "current",
+      "priority": 1,
+      "access": "paid",
+      "language": "zh",
+      "source": "",
+      "file": "",
+      "scope": "Socket outlet spacing, general equipment. 4 mandatory clauses.",
+      "notes": ""
+    }
+  ]
+}

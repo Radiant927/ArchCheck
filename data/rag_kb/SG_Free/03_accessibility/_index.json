@@ -1,0 +1,22 @@
+{
+  "category": "Singapore — Free Core (Priority 0, full text)",
+  "subcategory": "Accessibility / Universal Design",
+  "documents": [
+    {
+      "id": "SG-ACC-001",
+      "standard_no": "BCA Code on Accessibility 2025",
+      "name": "Code on Accessibility in the Built Environment (6th rev.)",
+      "name_zh": "无障碍环境设计规范",
+      "authority": "BCA",
+      "year": 2025,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "en",
+      "source": "https://isomer-user-content.by.gov.sg/338/ef2aeac2-a028-4f95-ad12-5cde3495609c/circular---code-on-accessibility-in-the-built-environment-2025.pdf",
+      "file": "Code_on_Accessibility_2025.pdf",
+      "scope": "Barrier-free access, ramps, lifts, toilets, signage. Earlier editions 2019/2013 also available.",
+      "notes": "Downloaded (339 KB — BCA circular announcing the 2025 edition)."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "category": "China — Mandatory General Codes (Priority 0, free full text by law)",
+  "subcategory": "Fire Protection General Codes (GB55 series)",
+  "documents": [
+    {
+      "id": "CN-GB55037",
+      "standard_no": "GB 55037-2022",
+      "name": "建筑防火通用规范",
+      "name_en": "General Code for Fire Protection of Buildings",
+      "authority": "住建部 / 国家市场监管总局",
+      "year": 2022,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "zh",
+      "source": "https://www.gov.cn/zhengce/zhengceku/2023-01/30/5739161/files/b1fb02d581bd4c2c866b488ea730c652.pdf",
+      "file": "GB_55037-2022_建筑防火通用规范.pdf",
+      "scope": "Fully mandatory. Since 2023-06-01 repeals most mandatory clauses of GB 50016 (fire compartment, evacuation, exits, fire lanes), GB 50067, etc.",
+      "notes": "Downloaded — official gov.cn PDF (66 pages, 65.7 MB). NOT on openstd.samr.gov.cn (that covers 国家标准, not 工程建设规范)."
+    },
+    {
+      "id": "CN-GB55036",
+      "standard_no": "GB 55036-2022",
+      "name": "消防设施通用规范",
+      "name_en": "General Code for Fire Protection Facilities",
+      "authority": "住建部 / 国家市场监管总局",
+      "year": 2022,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "zh",
+      "source": "http://cgj.dazhou.gov.cn/uploadfile/1/Attachment/f1f6a23014.pdf",
+      "file": "GB_55036-2022_消防设施通用规范.pdf",
+      "scope": "Fully mandatory, eff. 2023-03-01. Repeals mandatory clauses of GB 50974-2014, GB 50116-2013, GB 51309-2018, GB 50084-2017, etc.",
+      "notes": "Downloaded — gov-hosted mirror (达州市, 16.6 MB, 37 sheets); content verified as GB 55036 announcement text. Original: 住建部 公告 2022年第116号."
+    }
+  ]
+}

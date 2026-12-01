@@ -1,0 +1,38 @@
+{
+  "category": "Singapore — Free Core (Priority 0, full text)",
+  "subcategory": "Buildability / Productivity",
+  "documents": [
+    {
+      "id": "SG-BLD-001",
+      "standard_no": "Code of Practice on Buildability",
+      "name": "Code of Practice on Buildability (latest ed.)",
+      "name_zh": "可建造性规范",
+      "authority": "BCA",
+      "year": 2022,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "en",
+      "source": "https://isomer-user-content.by.gov.sg/338/7aecf16a-f0bf-4eca-8735-dd9c81b4510a/cop-on-buildability-20220f6b47e85361460a975ce6e3b54156ac.pdf",
+      "file": "CoP_Buildability_2022.pdf",
+      "scope": "Minimum B-Score / C-Score via BDAS; DfMA / PPVC adoption.",
+      "notes": "Downloaded — verified direct BCA link (2022 edition, 2.0 MB)."
+    },
+    {
+      "id": "SG-BLD-002",
+      "standard_no": "SL/BCA1989-S199-2011",
+      "name": "Building Control (Buildability and Productivity) Regulations 2011",
+      "name_zh": "建筑控制（可建造性与生产力）条例 2011",
+      "authority": "BCA / SSO",
+      "year": 2011,
+      "status": "current",
+      "priority": 0,
+      "access": "free",
+      "language": "en",
+      "source": "https://sso.agc.gov.sg/SL/BCA1989-S199-2011",
+      "file": "Building_Control_Buildability_Productivity_Regs_2011.txt",
+      "scope": "Minimum buildable design score (B-Score) requirement.",
+      "notes": "Extracted from SSO via sso_html_to_txt.py."
+    }
+  ]
+}
