@@ -2786,6 +2786,19 @@ elif st.session_state.page == "kb":
                          if k != "meta" and isinstance(v, list))
                 for sid in ("cn", "sg")}
 
+    @st.cache_data(show_spinner=False)
+    def _kb_refs(sid):
+        """规则库 code_ref 统计：{规范编号: 引用次数}（降序）。"""
+        cnt = {}
+        for f in (_KB_ROOT.parent / "standards" / sid).glob("*_rules.json"):
+            data = json.loads(f.read_text(encoding="utf-8"))
+            rules = data.get("rules", data) if isinstance(data, dict) else data
+            for r in rules:
+                ref = (r.get("code_ref") or "").strip()
+                if ref:
+                    cnt[ref] = cnt.get(ref, 0) + 1
+        return dict(sorted(cnt.items(), key=lambda kv: -kv[1]))
+
     _PAGE_RE = re.compile(r"(?m)^\s*=+\s*第\s*(\d+)\s*页.*=+\s*$")
     _HEAD_RE = re.compile(r"^(Clause\s+\d|Chapter\s+\d|第[一二三四五六七八九十百\d]+[章节条款]|附表|附录)")
 
@@ -2878,7 +2891,7 @@ elif st.session_state.page == "kb":
     _mode = T["kb_mode_sem"] if _has_index else T["kb_mode_kw"]
     _stats = [
         ("2", T["kb_stat_stds"]),
-        (str(len(_txt_docs)), T["kb_stat_docs"]),
+        ("5", T["kb_stat_doms"]),
         (f"{_chars / 10000:.0f}", T["kb_stat_chars"]),
         (f'{_rc.get("cn", 0) + _rc.get("sg", 0)}', T["kb_stat_rules"]),
         (_mode, T["kb_stat_mode"]),
@@ -2894,35 +2907,49 @@ elif st.session_state.page == "kb":
     _sc1, _sc2 = st.columns(2)
     with _sc1:
         _cn_docs = [d for d in _KB_DOCS if d["std"] == "cn"]
+        _cn_refs = _kb_refs("cn")
         st.markdown(
             f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
-            f'padding:16px 20px;border-top:3px solid {C["red"]};min-height:196px;">'
+            f'padding:16px 20px;border-top:3px solid {C["red"]};min-height:236px;">'
             f'<div style="font-size:18px;font-weight:800;color:{C["text"]};">'
             f'🇨🇳 {T["kb_std_cn"]}</div>'
-            f'<div style="font-size:13.5px;color:{C["muted"]};margin-top:8px;line-height:1.7;">'
+            f'<div style="font-size:13px;color:{C["muted"]};margin-top:6px;line-height:1.65;">'
             f'{T["kb_sys_cn_note"]}</div>'
-            f'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">'
-            + "".join(f'<span style="font-size:12.5px;font-weight:600;background:{C["red"]}12;'
-                      f'color:{C["red"]};padding:3px 10px;border-radius:10px;">{d["no"]}</span>'
-                      for d in _cn_docs)
-            + f'</div><div style="font-size:13px;color:{C["silver"]};margin-top:10px;">'
-            f'{T["kb_stat_rules"]}：{_rc.get("cn", 0)}</div></div>',
+            f'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;'
+            f'color:{C["text"]};font-weight:600;">'
+            f'<span>规则 {_rc.get("cn", 0)} 条</span>'
+            f'<span>{T["kb_cover_dom"]} 5 / 5</span>'
+            f'<span>{T["kb_rule_refs"]} {len(_cn_refs)} 部</span></div>'
+            f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'
+            + "".join(f'<span style="font-size:12px;font-weight:600;background:{C["red"]}10;'
+                      f'color:{C["red"]};padding:2px 8px;border-radius:8px;">{r}</span>'
+                      for r in list(_cn_refs)[:6])
+            + (f'<span style="font-size:12px;color:{C["silver"]};">…</span>' if len(_cn_refs) > 6 else "")
+            + f'</div><div style="font-size:12.5px;color:{C["silver"]};margin-top:10px;">'
+            f'{T["kb_full_docs"]}：{" · ".join(d["no"] for d in _cn_docs)}</div></div>',
             unsafe_allow_html=True)
     with _sc2:
         _sg_docs = [d for d in _KB_DOCS if d["std"] == "sg"]
+        _sg_refs = _kb_refs("sg")
         st.markdown(
             f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
-            f'padding:16px 20px;border-top:3px solid {C["blue"]};min-height:196px;">'
+            f'padding:16px 20px;border-top:3px solid {C["blue"]};min-height:236px;">'
             f'<div style="font-size:18px;font-weight:800;color:{C["text"]};">'
             f'🇸🇬 {T["kb_std_sg"]}</div>'
-            f'<div style="font-size:13.5px;color:{C["muted"]};margin-top:8px;line-height:1.7;">'
+            f'<div style="font-size:13px;color:{C["muted"]};margin-top:6px;line-height:1.65;">'
             f'{T["kb_sys_sg_note"]}</div>'
-            f'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">'
-            + "".join(f'<span style="font-size:12.5px;font-weight:600;background:{C["blue"]}12;'
-                      f'color:{C["blue"]};padding:3px 10px;border-radius:10px;">{d["no"]}</span>'
-                      for d in _sg_docs)
-            + f'</div><div style="font-size:13px;color:{C["silver"]};margin-top:10px;">'
-            f'{T["kb_stat_rules"]}：{_rc.get("sg", 0)}</div></div>',
+            f'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;'
+            f'color:{C["text"]};font-weight:600;">'
+            f'<span>规则 {_rc.get("sg", 0)} 条</span>'
+            f'<span>{T["kb_cover_dom"]} 5 / 5</span>'
+            f'<span>{T["kb_rule_refs"]} {len(_sg_refs)} 部</span></div>'
+            f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'
+            + "".join(f'<span style="font-size:12px;font-weight:600;background:{C["blue"]}10;'
+                      f'color:{C["blue"]};padding:2px 8px;border-radius:8px;">{r}</span>'
+                      for r in list(_sg_refs)[:6])
+            + (f'<span style="font-size:12px;color:{C["silver"]};">…</span>' if len(_sg_refs) > 6 else "")
+            + f'</div><div style="font-size:12.5px;color:{C["silver"]};margin-top:10px;">'
+            f'{T["kb_full_docs"]}：{" · ".join(d["no"] for d in _sg_docs)}</div></div>',
             unsafe_allow_html=True)
 
     # ---- RAG retrieval demo ---------------------------------------------
@@ -2977,44 +3004,49 @@ elif st.session_state.page == "kb":
         return " ".join(text[max(0, pos - 40): pos + n].split())
 
     _cn_text = _kb_read(str(next(d for d in _KB_DOCS if d["key"] == "gb55037")["path"]))
-    _cn_doms = [
-        (T["kb_dom_1"], ["防火间距", "消防车道", "登高操作场地"]),
-        (T["kb_dom_2"], ["耐火等级", "耐火极限", "燃烧性能"]),
-        (T["kb_dom_3"], ["防火分区", "防火分隔", "防火门", "防火隔墙"]),
-        (T["kb_dom_4"], ["安全出口", "疏散楼梯", "避难", "疏散距离", "疏散"]),
-        (T["kb_dom_5"], ["消火栓", "消防给水", "自动灭火", "灭火器", "防烟"]),
-    ]
     _fc_doc = next(d for d in _KB_DOCS if d["key"] == "fc2023")
     _fc_secs = _kb_sections(_kb_read(str(_fc_doc["path"])))
     _fc_chs = {}
-    for _s in _fc_secs:
-        if _s.get("chapter") is not None:
-            _fc_chs.setdefault(_s["chapter"], {"title": _s["ch_title"], "clauses": []})["clauses"].append(_s)
+    for _srec in _fc_secs:
+        if _srec.get("chapter") is not None:
+            _fc_chs.setdefault(_srec["chapter"], {"title": _srec["ch_title"],
+                                                 "clauses": []})["clauses"].append(_srec)
 
-    _cat1, _cat2 = st.columns(2)
-    with _cat1:
-        st.markdown(f'<div style="font-size:16px;font-weight:700;color:{C["red"]};margin:2px 0 8px;">'
-                    f'🇨🇳 {T["kb_doc_t"]} · GB 55037</div>', unsafe_allow_html=True)
-        for _name, _kws in _cn_doms:
-            _hits = sum(_cn_text.count(k) for k in _kws)
-            with st.expander(f"{_name} · {T['kb_mentions'].format(n=_hits)}"):
+    _domains = [
+        (T["kb_dom_1"], ["防火间距", "消防车道", "登高操作场地"], [4]),
+        (T["kb_dom_2"], ["耐火等级", "耐火极限", "防火分区", "防火分隔", "防火门"], [3]),
+        (T["kb_dom_3"], ["安全出口", "疏散楼梯", "疏散距离", "避难", "疏散"], [2, 9]),
+        (T["kb_dom_4"], ["消防用电", "应急照明", "备用电源", "配电"], [5, 8]),
+        (T["kb_dom_5"], ["消火栓", "消防给水", "自动灭火", "灭火器", "防烟"], [6, 7, 10]),
+    ]
+    for _name, _kws, _chs in _domains:
+        _cn_hits = sum(_cn_text.count(k) for k in _kws)
+        _cl_n = sum(len(_fc_chs.get(c, {}).get("clauses", [])) for c in _chs)
+        _ch_txt = " + ".join(f"Ch{c}" for c in _chs)
+        with st.expander(f'{_name} · 🇨🇳 {T["kb_mentions"].format(n=_cn_hits)}'
+                         f' ｜ 🇸🇬 {_ch_txt}（{T["kb_clause_n"].format(n=_cl_n)}）'):
+            _cc1, _cc2 = st.columns(2)
+            with _cc1:
                 _sn = _snip(_cn_text, _kws)
                 st.markdown(
-                    f'<div style="font-size:13.5px;color:#3d454d;line-height:1.8;">'
-                    f'<b style="color:{C["blue"]};">{T["kb_example"]}</b><br>{html.escape(_sn)}…</div>',
-                    unsafe_allow_html=True)
-    with _cat2:
-        st.markdown(f'<div style="font-size:16px;font-weight:700;color:{C["blue"]};margin:2px 0 8px;">'
-                    f'🇸🇬 Fire Code 2023 · {T["kb_ch_t"]} 1–11</div>', unsafe_allow_html=True)
-        for _cn, _rec in sorted(_fc_chs.items()):
-            with st.expander(f"Chapter {_cn} · {_rec['title']} · "
-                             f"{T['kb_clause_n'].format(n=len(_rec['clauses']))}"):
-                for _cl in _rec["clauses"][:3]:
-                    _first = " ".join(_kb_paragraphs(_cl["text"])[:1])[:200]
+                    f'<div style="font-size:12.5px;color:{C["red"]};font-weight:700;'
+                    f'margin-bottom:4px;">🇨🇳 GB 55037 · {T["kb_mentions"].format(n=_cn_hits)}</div>'
+                    f'<div style="font-size:13.5px;color:#3d454d;line-height:1.75;">'
+                    f'{html.escape(_sn)}…</div>', unsafe_allow_html=True)
+            with _cc2:
+                _first_ch = next((c for c in _chs if c in _fc_chs), None)
+                if _first_ch is not None:
+                    _rec = _fc_chs[_first_ch]
+                    _cl0 = _rec["clauses"][0]
+                    _first = " ".join(_kb_paragraphs(_cl0["text"])[:1])[:180]
                     st.markdown(
-                        f'<div style="font-size:13.5px;color:#3d454d;line-height:1.75;margin-bottom:8px;">'
-                        f'<b style="color:{C["blue"]};">{html.escape(_cl["label"])}</b><br>'
+                        f'<div style="font-size:12.5px;color:{C["blue"]};font-weight:700;'
+                        f'margin-bottom:4px;">🇸🇬 Fire Code · Chapter {_first_ch} · {_rec["title"]}'
+                        f'（{T["kb_clause_n"].format(n=len(_rec["clauses"]))}）</div>'
+                        f'<div style="font-size:13.5px;color:#3d454d;line-height:1.75;">'
+                        f'<b style="color:{C["blue"]};">{html.escape(_cl0["label"])}</b><br>'
                         f'{html.escape(_first)}…</div>', unsafe_allow_html=True)
+    st.caption(T["kb_cat_foot"])
 
     # ---- documents: full text on demand + PDF ---------------------------
     st.markdown(_sec_head(T["kb_docs_sec"], C["blue"]), unsafe_allow_html=True)
