@@ -4,6 +4,7 @@ Multi-floor support · Standard switching (CN GB / SG FC23)
 """
 import io
 import hashlib
+import html
 import json
 import os
 import time
@@ -238,7 +239,7 @@ button[kind="secondary"] p {{ font-size:15px !important; }}
 # INIT SESSION STATE
 # ============================================================
 defaults = {
-    "page": "upload",
+    "page": "home",
     "uploaded_image": None,
     "civil_results": [],
     "eee_results": [],
@@ -1140,8 +1141,8 @@ if st.session_state.get("pending_page"):
     st.session_state["nav_radio"] = _pending
 # The "agent" tab was folded into the results page (2026-11-24); stale sessions
 # stored page="agent" must not render a blank screen.
-if st.session_state.get("page") not in ("upload", "results", "architecture", "kb"):
-    st.session_state.page = "upload"
+if st.session_state.get("page") not in ("home", "upload", "results", "architecture", "kb"):
+    st.session_state.page = "home"
 
 # ============================================================
 # SIDEBAR BRANDING + NAVIGATION + STANDARD SELECTOR
@@ -1190,12 +1191,12 @@ with st.sidebar:
     st.caption(f'{T["active_std"]}: {STD_META.get("flag","")} {STD_META.get("civil_codes","")}')
 
     st.markdown("---")
-    page_labels = {"upload": T["nav_upload"],
+    page_labels = {"home": T["nav_home"], "upload": T["nav_upload"],
                    "results": T["nav_results"], "architecture": T["nav_arch"],
                    "kb": T["nav_kb"]}
     nav = st.radio(
         "Navigation",
-        options=["upload", "results", "architecture", "kb"],
+        options=["home", "upload", "results", "architecture", "kb"],
         format_func=lambda x: page_labels[x],
         key="nav_radio",
         label_visibility="collapsed",
@@ -1347,6 +1348,87 @@ if st.session_state.review_loading:
     st.session_state.review_loading = False
     goto("results")
     st.rerun()
+
+# ---- HOME / LANDING PAGE ----
+elif st.session_state.page == "home":
+    def _home_card(icon, color, title, desc):
+        return (
+            f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
+            f'padding:22px 22px 20px;height:100%;border-top:3px solid {color};">'
+            f'<div style="width:42px;height:42px;border-radius:6px;background:{color}14;'
+            f'display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:12px;">{icon}</div>'
+            f'<div style="font-size:17px;font-weight:700;color:{C["text"]};margin-bottom:6px;">{title}</div>'
+            f'<div style="font-size:14px;color:{C["muted"]};line-height:1.65;">{desc}</div></div>'
+        )
+
+    # ---- hero ----
+    st.markdown(
+        f'<div style="text-align:center;padding:26px 0 8px;">'
+        f'<div class="aicher-label" style="margin-bottom:14px;">{T["home_eyebrow"]}</div>'
+        f'<div style="font-size:82px;font-weight:800;letter-spacing:-1.5px;color:{C["text"]};line-height:1.05;">'
+        f'ArchCheck</div>'
+        f'<div style="font-size:50px;font-weight:800;color:{C["blue"]};margin-top:12px;line-height:1.22;">'
+        f'{T["home_title"]}</div>'
+        f'<div style="max-width:880px;margin:20px auto 0;font-size:17.5px;color:{C["muted"]};'
+        f'line-height:1.85;">{T["home_sub"]}</div></div>',
+        unsafe_allow_html=True)
+
+    # ---- CTA ----
+    _h1, _h2, _h3, _h4 = st.columns([1.35, 1.05, 1.05, 1.35])
+    if _h2.button(T["home_cta_primary"], type="primary", width="stretch", key="home_cta"):
+        goto("upload")
+        st.rerun()
+    if _h3.button(T["home_cta_secondary"], width="stretch", key="home_arch"):
+        goto("architecture")
+        st.rerun()
+    st.markdown(
+        f'<div style="text-align:center;font-size:13.5px;color:{C["silver"]};margin:12px 0 4px;">'
+        f'🛡 {T["home_trust"]}</div>', unsafe_allow_html=True)
+
+    # ---- 3-step flow ----
+    st.markdown(_sec_head(T["home_flow_t"], C["blue"]), unsafe_allow_html=True)
+    _sf1, _sa1, _sf2, _sa2, _sf3 = st.columns([2, 0.35, 2, 0.35, 2])
+    with _sf1:
+        st.markdown(f'<div class="flow-node" style="background:{C["blue"]}12;color:{C["blue"]};'
+                    f'border:1px solid {C["blue"]}30;min-height:86px;">{T["home_flow_1"]}'
+                    f'<br><span style="font-weight:400;font-size:13px;color:{C["muted"]};">'
+                    f'{T["home_flow_1s"]}</span></div>', unsafe_allow_html=True)
+    with _sa1:
+        st.markdown(f'<div style="font-size:24px;color:{C["silver"]};text-align:center;padding-top:24px;">→</div>',
+                    unsafe_allow_html=True)
+    with _sf2:
+        st.markdown(f'<div class="flow-node" style="background:{C["purple"]}12;color:{C["purple"]};'
+                    f'border:1px solid {C["purple"]}30;min-height:86px;">{T["home_flow_2"]}'
+                    f'<br><span style="font-weight:400;font-size:13px;color:{C["muted"]};">'
+                    f'{T["home_flow_2s"]}</span></div>', unsafe_allow_html=True)
+    with _sa2:
+        st.markdown(f'<div style="font-size:24px;color:{C["silver"]};text-align:center;padding-top:24px;">→</div>',
+                    unsafe_allow_html=True)
+    with _sf3:
+        st.markdown(f'<div class="flow-node" style="background:{C["green"]}12;color:{C["green"]};'
+                    f'border:1px solid {C["green"]}30;min-height:86px;">{T["home_flow_3"]}'
+                    f'<br><span style="font-weight:400;font-size:13px;color:{C["muted"]};">'
+                    f'{T["home_flow_3s"]}</span></div>', unsafe_allow_html=True)
+
+    # ---- feature grid ----
+    st.markdown(_sec_head(T["home_feat_t"], C["orange"]), unsafe_allow_html=True)
+    _feats = [
+        ("🧱", C["blue"], T["home_feat_1_t"], T["home_feat_1_d"]),
+        ("🤖", C["purple"], T["home_feat_2_t"], T["home_feat_2_d"]),
+        ("⚖️", C["text"], T["home_feat_3_t"], T["home_feat_3_d"]),
+        ("🧊", C["blue"], T["home_feat_4_t"], T["home_feat_4_d"]),
+        ("🔗", C["orange"], T["home_feat_5_t"], T["home_feat_5_d"]),
+        ("📤", C["green"], T["home_feat_6_t"], T["home_feat_6_d"]),
+    ]
+    for _r in range(0, 6, 3):
+        _fc = st.columns(3)
+        for _col, (_ic, _co, _tt, _dd) in zip(_fc, _feats[_r:_r + 3]):
+            with _col:
+                st.markdown(_home_card(_ic, _co, _tt, _dd), unsafe_allow_html=True)
+
+    st.markdown(
+        f'<div style="text-align:center;font-size:13.5px;color:{C["silver"]};margin-top:22px;">'
+        f'{T["home_footer"]}</div>', unsafe_allow_html=True)
 
 # ---- UPLOAD PAGE ----
 elif st.session_state.page == "upload":
@@ -2650,84 +2732,270 @@ elif st.session_state.page == "results":
 
 # ---- REGULATION KNOWLEDGE BASE ----
 elif st.session_state.page == "kb":
-    st.markdown(f'<div class="aicher-label" style="margin-bottom:8px;">{T["kb_title"]}</div>', unsafe_allow_html=True)
-    st.markdown(f'<div style="font-size:15px;color:{C["muted"]};margin-bottom:20px;max-width:860px;">{T["kb_sub"]}</div>', unsafe_allow_html=True)
-    _manifest = json.loads((Path(__file__).resolve().parent / "scripts" / "rag_kb" / "kb_manifest.json").read_text(encoding="utf-8"))
-    _kb_root = Path(__file__).resolve().parent / _manifest["kb_root"]
-    _cats = _manifest["categories"]
-    _kb_cat_zh = {
-        "CN_Mandatory": "中国 · 强制性通用规范（免费全文）",
-        "CN_Reference": "中国 · 详细设计标准（付费索引）",
-        "SG_Free": "新加坡 · 免费核心（全文）",
-        "SG_Paid_Index": "新加坡 · 付费标准（索引）",
-    } if LANG == "zh" else {}
-    _kb_sub_zh = {
-        "01_fire_protection": "消防通用规范（GB55 系列）",
-        "01_fire_design": "消防设计",
-        "02_electrical": "电气配电",
-        "03_structural": "结构设计（中新对比）",
-        "04_deprecated": "已废止（勿入库）",
-        "01_building_control": "建筑管制 / 审批",
-        "02_fire_safety": "消防安全（SCDF）",
-        "03_accessibility": "无障碍 / 通用设计",
-        "04_sustainability": "可持续 / 能耗",
-        "05_buildability": "可建造性 / 生产力",
-        "01_structural_eurocodes": "结构 — SS EN 欧标及国家附录",
-        "02_mep": "机电 / 电气 / 照明",
-        "03_energy_building_services": "能源 / 建筑设备",
-    } if LANG == "zh" else {}
-    for _ck in ("CN_Mandatory", "CN_Reference", "SG_Free", "SG_Paid_Index"):
-        _cat = _cats.get(_ck)
-        if not _cat:
-            continue
-        st.markdown(f'<div style="font-size:21px;font-weight:700;color:{C["text"]};margin:26px 0 6px;">{_kb_cat_zh.get(_ck) or _cat["label"]}</div>', unsafe_allow_html=True)
-        for _sk, _sub in _cat["subdirs"].items():
-            st.markdown(f'<div style="font-size:15px;font-weight:600;color:{C["muted"]};margin:14px 0 4px;">{_kb_sub_zh.get(_sk) or _sub["label"]}</div>', unsafe_allow_html=True)
-            for _doc in _sub["documents"]:
-                _acc = _doc.get("access", "")
-                _badge = T["kb_free"] if _acc == "free" else T["kb_paid"]
-                _bcol = C["green"] if _acc == "free" else C["orange"]
-                _fn = _doc.get("file", "")
-                _full = _kb_root / _ck / _sk / _fn if _fn else None
-                if LANG == "en":
-                    _title = _doc.get("name_en") or _doc.get("name", "")
-                    _std = _doc.get("standard_no_en") or _doc.get("standard_no", "")
-                    _auth = _doc.get("authority_en") or _doc.get("authority")
-                    _notes = _doc.get("notes_en") or _doc.get("notes")
+    _KB_ROOT = Path(__file__).resolve().parent / "data" / "rag_kb"
+
+    @st.cache_data(show_spinner=False)
+    def _kb_read(p: str) -> str:
+        return Path(p).read_text(encoding="utf-8", errors="ignore")
+
+    # 两套随平台分发的规范（只含免费全文；付费/仅索引的文档不上架）
+    _KB_DOCS = [
+        {"key": "gb55037", "std": "cn", "title": "建筑防火通用规范",
+         "no": "GB 55037-2022", "auth": "住房和城乡建设部",
+         "scope": "建筑防火设计要求：总平面布局、平面布置、防火分隔、安全疏散、消防设施等强制性通用条款",
+         "rel": "CN_Mandatory/01_fire_protection/GB_55037-2022_建筑防火通用规范.txt"},
+        {"key": "fc2023", "std": "sg", "title": "Fire Code 2023（消防规范）",
+         "no": "SCDF Fire Code 2023", "auth": "Singapore Civil Defence Force",
+         "scope": "Means of escape, structural fire precautions, site planning, electrical supplies, firefighting systems, smoke control, emergency lighting (11 chapters)",
+         "rel": "SG_Free/02_fire_safety/Fire_Code_2023.txt"},
+        {"key": "fca1993", "std": "sg", "title": "Fire Safety Act 1993",
+         "no": "Fire Safety Act 1993", "auth": "SCDF / MHA",
+         "scope": "Statutory framework for fire-safety duties, submissions and enforcement",
+         "rel": "SG_Free/02_fire_safety/Fire_Safety_Act_1993.txt"},
+        {"key": "bca1989", "std": "sg", "title": "Building Control Act 1989",
+         "no": "Building Control Act 1989", "auth": "BCA",
+         "scope": "Statutory framework for building plan submissions, permits and enforcement",
+         "rel": "SG_Free/01_building_control/Building_Control_Act_1989.txt"},
+        {"key": "sust2008", "std": "sg", "title": "Environmental Sustainability Regs 2008",
+         "no": "BCA Reg. S199-2008", "auth": "BCA",
+         "scope": "Building energy-efficiency requirements",
+         "rel": "SG_Free/04_sustainability/Building_Control_Environmental_Sustainability_Regs_2008.txt"},
+        {"key": "build2011", "std": "sg", "title": "Buildability & Productivity Regs 2011",
+         "no": "BCA Reg. S199-2011", "auth": "BCA",
+         "scope": "Buildability and productivity requirements",
+         "rel": "SG_Free/05_buildability/Building_Control_Buildability_Productivity_Regs_2011.txt"},
+    ]
+    for _d in _KB_DOCS:
+        _d["path"] = _KB_ROOT / _d["rel"]
+    _DOC_BY_FILE = {d["path"].name: d["title"] for d in _KB_DOCS}
+
+    @st.cache_data(show_spinner=False)
+    def _kb_rule_counts():
+        return {sid: sum(len(v) for k, v in engine.load_standard(sid).items()
+                         if k != "meta" and isinstance(v, list))
+                for sid in ("cn", "sg")}
+
+    _PAGE_RE = re.compile(r"(?m)^\s*=+\s*第\s*(\d+)\s*页.*=+\s*$")
+    _HEAD_RE = re.compile(r"^(Clause\s+\d|Chapter\s+\d|第[一二三四五六七八九十百\d]+[章节条款]|附表|附录)")
+
+    def _kb_sections(text):
+        """把规范全文切成可导航章节。
+
+        SG Fire Code：按 `CLAUSE X.Y TITLE` 小节切分（65 节，按章分组）；
+        OCR 文档：按页；其余小法规/文书法案：按固定段落。
+        统一返回 [{label, chapter, ch_title, text}]。
+        """
+        text = re.sub(r"(?m)^# OCR of .*$\n?", "", text.replace("\r\n", "\n"))
+        cl = list(re.finditer(r"(?m)^CLAUSE\s+(\d+)\.(\d+)\s+([^\n]{2,90})$", text))
+        if len(cl) >= 8:
+            titles = {}
+            for m in re.finditer(r"(?m)^Chapter\s+(\d+)\s*-\s*(.+?)\s*$", text):
+                titles.setdefault(int(m.group(1)), m.group(2))
+            out = []
+            for i, m in enumerate(cl):
+                out.append({
+                    "label": f'CLAUSE {m.group(1)}.{m.group(2)} · {m.group(3).strip()}',
+                    "chapter": int(m.group(1)),
+                    "ch_title": titles.get(int(m.group(1)), f"Chapter {m.group(1)}"),
+                    "text": text[m.end(): cl[i + 1].start() if i + 1 < len(cl) else len(text)],
+                })
+            return out
+        marks = list(_PAGE_RE.finditer(text))
+        if len(marks) >= 3:
+            return [{"label": f"第 {m.group(1)} 页", "chapter": None, "ch_title": None,
+                     "text": text[m.end(): marks[i + 1].start() if i + 1 < len(marks) else len(text)]}
+                    for i, m in enumerate(marks)]
+        clean = " ".join(text.split())
+        return [{"label": f"第 {i // 1800 + 1} 段", "chapter": None, "ch_title": None,
+                 "text": clean[i:i + 1800]}
+                for i in range(0, len(clean), 1800)]
+
+    def _kb_paragraphs(block):
+        paras, buf = [], ""
+        for ln in block.split("\n"):
+            s = ln.strip()
+            if not s:
+                if buf:
+                    paras.append(buf)
+                    buf = ""
+                continue
+            if _HEAD_RE.match(s) and buf:
+                paras.append(buf)
+                buf = ""
+            buf += s
+            if s.endswith(("。", "；", "！", "？", ".")):
+                paras.append(buf)
+                buf = ""
+        if buf:
+            paras.append(buf)
+        return paras
+
+    def _kb_html(paras, tokens=()):
+        out = []
+        for p in paras:
+            esc = html.escape(p)
+            for tk in tokens:
+                if tk:
+                    esc = esc.replace(html.escape(tk),
+                                      f'<mark style="background:{C["orange"]}30;padding:0 2px;">'
+                                      f'{html.escape(tk)}</mark>')
+            head = _HEAD_RE.match(p) and len(p) < 60
+            if head:
+                out.append(f'<div style="font-size:15.5px;font-weight:700;color:{C["blue"]};'
+                           f'margin:16px 0 6px;">{esc}</div>')
+            else:
+                out.append(f'<p style="font-size:15px;line-height:1.95;color:#333a41;'
+                           f'margin:0 0 10px;">{esc}</p>')
+        return (f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
+                f'padding:20px 26px;max-height:620px;overflow-y:auto;">'
+                + "".join(out) + "</div>")
+
+    # ---- header ----------------------------------------------------------
+    st.markdown(f'<div class="aicher-label" style="margin-bottom:8px;">{T["kb_label"]}</div>',
+                unsafe_allow_html=True)
+    st.markdown(f'<div style="font-size:42px;font-weight:800;color:{C["text"]};line-height:1.2;">'
+                f'{T["kb_title"]}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div style="font-size:15.5px;color:{C["muted"]};margin:10px 0 4px;'
+                f'max-width:980px;line-height:1.7;">{T["kb_sub"]}</div>', unsafe_allow_html=True)
+
+    # ---- stat strip ------------------------------------------------------
+    _txt_docs = [d for d in _KB_DOCS if d["path"].exists()]
+    _chars = sum(len(_kb_read(str(d["path"]))) for d in _txt_docs)
+    _rc = _kb_rule_counts()
+    _has_index = ((_KB_ROOT / "_semantic" / "index.npz").exists()
+                  and not os.environ.get("DISABLE_SEMANTIC"))
+    _mode = T["kb_mode_sem"] if _has_index else T["kb_mode_kw"]
+    _stats = [
+        ("2", T["kb_stat_stds"]),
+        (str(len(_txt_docs)), T["kb_stat_docs"]),
+        (f"{_chars / 10000:.0f}", T["kb_stat_chars"]),
+        (f'{_rc.get("cn", 0) + _rc.get("sg", 0)}', T["kb_stat_rules"]),
+        (_mode, T["kb_stat_mode"]),
+    ]
+    _cols = st.columns(5)
+    for _c, (_v, _l) in zip(_cols, _stats):
+        with _c:
+            st.markdown(f'<div class="aicher-stat"><div class="value">{_v}</div>'
+                        f'<div class="label">{_l}</div></div>', unsafe_allow_html=True)
+
+    # ---- RAG retrieval demo ---------------------------------------------
+    st.markdown(_sec_head(T["kb_rag_t"], C["blue"]), unsafe_allow_html=True)
+    st.caption(T["kb_rag_pipe"])
+    _q1, _q2 = st.columns([5, 1])
+    with _q1:
+        _kb_q = st.text_input(T["kb_rag_t"], placeholder=T["kb_rag_ph"],
+                              label_visibility="collapsed", key="kb_rag_q")
+    with _q2:
+        _kb_go = st.button(T["kb_rag_btn"], type="primary", width="stretch",
+                           key="kb_rag_go")
+    if _kb_go and _kb_q.strip():
+        st.session_state["kb_rag_res"] = _retrieve_evidence(_kb_q.strip(), 5)
+        st.session_state["kb_rag_last"] = _kb_q.strip()
+    _kb_res = st.session_state.get("kb_rag_res")
+    if _kb_res:
+        _toks = [t for t in st.session_state.get("kb_rag_last", "").split() if len(t) >= 2]
+        st.markdown(f'<div style="font-size:13.5px;color:{C["silver"]};margin:2px 0 8px;">'
+                    f'{T["kb_rag_hit"].format(n=len(_kb_res))}</div>', unsafe_allow_html=True)
+        for _ev in _kb_res:
+            _doc_title = _DOC_BY_FILE.get(_ev.get("doc", ""), _ev.get("doc", "?"))
+            _snip = html.escape(str(_ev.get("text", "")))
+            for _t in _toks:
+                _snip = _snip.replace(html.escape(_t),
+                                      f'<mark style="background:{C["orange"]}30;padding:0 2px;">'
+                                      f'{html.escape(_t)}</mark>')
+            st.markdown(
+                f'<div style="background:#fff;border:1px solid {C["border"]};'
+                f'border-left:3px solid {C["blue"]};border-radius:6px;padding:12px 16px;margin-bottom:8px;">'
+                f'<div style="display:flex;justify-content:space-between;gap:10px;">'
+                f'<span style="font-size:14px;font-weight:700;color:{C["blue"]};">📜 {_doc_title}</span>'
+                f'<span style="font-family:monospace;font-size:12px;color:{C["silver"]};">'
+                f'score {float(_ev.get("score", 0)):.2f}</span></div>'
+                f'<div style="font-size:14px;color:#3d454d;line-height:1.75;margin-top:6px;">{_snip}</div>'
+                f'</div>', unsafe_allow_html=True)
+    elif _kb_res is not None:
+        st.info(T["kb_rag_none"])
+
+    # ---- two standards, side by side in tabs ----------------------------
+    _std_tabs = st.tabs([T["kb_std_cn"], T["kb_std_sg"]])
+    for _tab, _sid in zip(_std_tabs, ("cn", "sg")):
+        with _tab:
+            _docs = [d for d in _KB_DOCS if d["std"] == _sid]
+            _pick = st.radio(
+                T["kb_doc_t"],
+                options=[d["key"] for d in _docs],
+                format_func=lambda k, _docs=_docs: next(
+                    f'{d["title"]} · {d["no"]}' for d in _docs if d["key"] == k),
+                horizontal=True, key=f"kb_doc_pick_{_sid}")
+            _doc = next(d for d in _docs if d["key"] == _pick)
+            _exists = _doc["path"].exists()
+            st.markdown(
+                f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
+                f'padding:14px 18px;margin:6px 0 10px;">'
+                f'<div style="display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:{C["muted"]};">'
+                f'<span><b>{T["kb_doc_std"]}</b>：{_doc["no"]}</span>'
+                f'<span><b>{T["kb_doc_auth"]}</b>：{_doc["auth"]}</span>'
+                + (f'<span style="color:{C["green"]};font-weight:700;">✓ {T["kb_full_avail"]}</span>'
+                   if _exists else f'<span style="color:{C["silver"]};">{T["kb_pdf_only"]}</span>')
+                + f'</div><div style="font-size:13.5px;color:{C["muted"]};margin-top:6px;">'
+                f'<b>{T["kb_doc_scope"]}</b>：{_doc["scope"]}</div></div>',
+                unsafe_allow_html=True)
+            if not _exists:
+                continue
+            _text = _kb_read(str(_doc["path"]))
+            _sections = _kb_sections(_text)
+            _has_ch = bool(_sections) and _sections[0].get("chapter")
+            _c1, _c2 = st.columns([3, 2])
+            with _c1:
+                if _has_ch:
+                    _chs = sorted({s["chapter"] for s in _sections})
+                    _ch = st.selectbox(
+                        T["kb_ch_t"], options=_chs,
+                        format_func=lambda c, _s=_sections: f'Chapter {c} · ' + next(
+                            (_x["ch_title"] for _x in _s if _x["chapter"] == c), ""),
+                        key=f"kb_ch_{_doc['key']}")
+                    _subs = [i for i, s in enumerate(_sections) if s["chapter"] == _ch]
+                    _sec = st.selectbox(
+                        T["kb_jump_t"], options=_subs,
+                        format_func=lambda i, _s=_sections: _s[i]["label"],
+                        key=f"kb_sec_{_doc['key']}")
                 else:
-                    _title = _doc.get("name_zh") or _doc.get("name", "")
-                    _std = _doc.get("standard_no", "")
-                    _auth = _doc.get("authority")
-                    _notes = _doc.get("notes")
-                with st.expander(f"{_title} — {_std}"):
-                    st.markdown(f'<span style="font-size:12px;color:{_bcol};font-weight:600;padding:2px 8px;border-radius:2px;background:{_bcol}18;">{_badge}</span>', unsafe_allow_html=True)
-                    for _k, _v in (("Authority", _auth), ("Year", _doc.get("year")),
-                                   ("Status", _doc.get("status")), ("Scope", _doc.get("scope")),
-                                   ("Source", _doc.get("source")), ("Notes", _notes)):
-                        if _v:
-                            st.caption(f"**{_k}:** {_v}")
-                    if _full and _full.exists():
-                        _txt = None
-                        if _full.suffix.lower() == ".txt":
-                            _txt = _full.read_text(encoding="utf-8", errors="ignore")
-                        elif _full.suffix.lower() == ".pdf":
-                            _sib = _full.with_suffix(".txt")
-                            if _sib.exists():
-                                _txt = _sib.read_text(encoding="utf-8", errors="ignore")
-                            else:
-                                try:
-                                    from pypdf import PdfReader
-                                    _rd = PdfReader(str(_full))
-                                    _txt = "\n".join((p.extract_text() or "") for p in _rd.pages[:3])
-                                except Exception:
-                                    _txt = None
-                        if _txt:
-                            st.markdown(f"**{T['kb_content']}**")
-                            st.code(_txt[:2000], language="")
-                        else:
-                            st.caption(f"{_full.name} — PDF")
-                    else:
-                        st.caption(T["kb_no_file"])
+                    _sec = st.selectbox(
+                        T["kb_jump_t"], options=list(range(len(_sections))),
+                        format_func=lambda i, _s=_sections: _s[i]["label"],
+                        key=f"kb_sec_{_doc['key']}")
+            with _c2:
+                _f1, _f2 = st.columns([3, 1])
+                with _f1:
+                    _find_q = st.text_input(T["kb_find_ph"], placeholder=T["kb_find_ph"],
+                                            label_visibility="collapsed",
+                                            key=f"kb_find_{_doc['key']}")
+                with _f2:
+                    _find_go = st.button(T["kb_find_btn"], width="stretch",
+                                         key=f"kb_find_go_{_doc['key']}")
+            if _find_go and _find_q.strip():
+                _toks2 = [t for t in _find_q.replace("，", " ").split() if len(t) >= 2]
+                _hits = []
+                for _rec in _sections:
+                    for _p in _kb_paragraphs(_rec["text"]):
+                        if any(t in _p for t in _toks2):
+                            _hits.append((_rec["label"], _p))
+                if _hits:
+                    st.markdown(f'<div style="font-size:13.5px;color:{C["silver"]};margin:2px 0 8px;">'
+                                f'{T["kb_find_hits"].format(n=len(_hits))} · '
+                                f'{" / ".join(sorted({h[0] for h in _hits})[:3])}</div>',
+                                unsafe_allow_html=True)
+                    st.markdown(_kb_html([p for _, p in _hits[:40]], tokens=_toks2),
+                                unsafe_allow_html=True)
+                else:
+                    st.info(T["kb_find_none"])
+            else:
+                _body = _sections[_sec]["text"] if _sections else ""
+                _paras = _kb_paragraphs(_body)
+                _shown = _paras[:80]
+                st.markdown(_kb_html(_shown), unsafe_allow_html=True)
+                if len(_paras) > len(_shown):
+                    st.caption(T["kb_paras_more"].format(n=len(_shown)))
+    st.caption(T["kb_more_pdf"])
 
 # ---- ARCHITECTURE PAGE ----
 elif st.session_state.page == "architecture":
