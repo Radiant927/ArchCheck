@@ -2931,31 +2931,26 @@ elif st.session_state.page == "kb":
     with _sc2:
         _sg_docs = [d for d in _KB_DOCS if d["std"] == "sg"]
         _sg_refs = _kb_refs("sg")
-        with st.expander(
-                f'🇸🇬 {T["kb_std_sg"]} · {len(_sg_docs)} 部 · 11 章 · '
-                f'规则 {_rc.get("sg", 0)} 条',
-                expanded=False):
-            st.markdown(
-                f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
-                f'padding:16px 20px;border-top:3px solid {C["blue"]};">'
-                f'<div style="font-size:13px;color:{C["muted"]};line-height:1.65;">'
-                f'{T["kb_sys_sg_note"]}</div>'
-                f'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;'
-                f'color:{C["text"]};font-weight:600;">'
-                f'<span>规则 {_rc.get("sg", 0)} 条</span>'
-                f'<span>{T["kb_cover_dom"]} 6 类</span>'
-                f'<span>{T["kb_rule_refs"]} {len(_sg_refs)} 部</span></div>'
-                f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'
-                + "".join(f'<span style="font-size:12px;font-weight:600;background:{C["blue"]}10;'
-                          f'color:{C["blue"]};padding:2px 8px;border-radius:8px;">{r}</span>'
-                          for r in list(_sg_refs)[:6])
-                + (f'<span style="font-size:12px;color:{C["silver"]};">…</span>' if len(_sg_refs) > 6 else "")
-                + f'</div>'
-                f'<div style="font-size:13px;color:{C["muted"]};margin-top:12px;line-height:1.8;">'
-                + "".join(f'<div>· <b>{d["title"]}</b>'
-                          f'<span style="color:{C["silver"]};"> — {d["no"]}</span></div>'
-                          for d in _sg_docs)
-                + f'</div></div>', unsafe_allow_html=True)
+        st.markdown(
+            f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
+            f'padding:16px 20px;border-top:3px solid {C["blue"]};min-height:236px;">'
+            f'<div style="font-size:18px;font-weight:800;color:{C["text"]};">'
+            f'🇸🇬 {T["kb_std_sg"]}</div>'
+            f'<div style="font-size:13px;color:{C["muted"]};margin-top:6px;line-height:1.65;">'
+            f'{T["kb_sys_sg_note"]}</div>'
+            f'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;'
+            f'color:{C["text"]};font-weight:600;">'
+            f'<span>规则 {_rc.get("sg", 0)} 条</span>'
+            f'<span>{T["kb_cover_dom"]} 6 类</span>'
+            f'<span>{T["kb_rule_refs"]} {len(_sg_refs)} 部</span></div>'
+            f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'
+            + "".join(f'<span style="font-size:12px;font-weight:600;background:{C["blue"]}10;'
+                      f'color:{C["blue"]};padding:2px 8px;border-radius:8px;">{r}</span>'
+                      for r in list(_sg_refs)[:6])
+            + (f'<span style="font-size:12px;color:{C["silver"]};">…</span>' if len(_sg_refs) > 6 else "")
+            + f'</div><div style="font-size:12.5px;color:{C["silver"]};margin-top:10px;">'
+            f'{T["kb_full_docs"]}：{" · ".join(d["no"] for d in _sg_docs)}</div></div>',
+            unsafe_allow_html=True)
 
     # ---- RAG retrieval demo ---------------------------------------------
     st.markdown(_sec_head(T["kb_rag_t"], C["blue"]), unsafe_allow_html=True)
@@ -3087,91 +3082,118 @@ elif st.session_state.page == "kb":
 
     # ---- documents: full text on demand + PDF ---------------------------
     st.markdown(_sec_head(T["kb_docs_sec"], C["blue"]), unsafe_allow_html=True)
-    _std_tabs = st.tabs([T["kb_std_cn"], T["kb_std_sg"]])
-    for _tab, _sid in zip(_std_tabs, ("cn", "sg")):
-        with _tab:
-            for _doc in [d for d in _KB_DOCS if d["std"] == _sid]:
-                _has_txt = bool(_doc["path"] and _doc["path"].exists())
-                _pdf = _doc["pdf_path"]
+
+    def _kb_doc_card(_doc):
+        _has_txt = bool(_doc["path"] and _doc["path"].exists())
+        st.markdown(
+            f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
+            f'padding:12px 16px;margin:8px 0 6px;">'
+            f'<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:baseline;">'
+            f'<span style="font-size:15.5px;font-weight:700;color:{C["text"]};">{_doc["title"]}</span>'
+            f'<span style="font-family:monospace;font-size:12.5px;color:{C["blue"]};">{_doc["no"]}</span>'
+            + (f'<span style="font-size:12px;font-weight:700;color:{C["green"]};">'
+               f'✓ {T["kb_full_avail"]}</span>' if _has_txt else "")
+            + f'</div>'
+            f'<div style="font-size:13px;color:{C["muted"]};margin-top:4px;">'
+            f'{_doc["auth"]} · {_doc["scope"]}</div></div>',
+            unsafe_allow_html=True)
+
+    def _kb_doc_pdf(_doc):
+        _pdf = _doc["pdf_path"]
+        if _pdf and _pdf.exists():
+            _sz = _pdf.stat().st_size / 1048576
+            if _sz <= 30:
+                st.download_button(T["kb_dl_pdf"], data=_kb_pdf(str(_pdf)),
+                                   file_name=_pdf.name, mime="application/pdf",
+                                   key=f"kbdl_{_doc['key']}")
+            else:
+                st.caption(T["kb_dl_big"].format(mb=int(_sz)))
+
+    def _kb_reader(_doc):
+        _text = _kb_read(str(_doc["path"]))
+        _sections = _kb_sections(_text)
+        _has_ch = bool(_sections) and _sections[0].get("chapter")
+        _c1, _c2 = st.columns([3, 2])
+        with _c1:
+            if _has_ch:
+                _chs = sorted({s["chapter"] for s in _sections})
+                _ch = st.selectbox(
+                    T["kb_ch_t"], options=_chs,
+                    format_func=lambda c, _s=_sections: f'Chapter {c} · ' + next(
+                        (_x["ch_title"] for _x in _s if _x["chapter"] == c), ""),
+                    key=f"kb_ch_{_doc['key']}")
+                _subs = [i for i, s in enumerate(_sections) if s["chapter"] == _ch]
+                _sec = st.selectbox(
+                    T["kb_jump_t"], options=_subs,
+                    format_func=lambda i, _s=_sections: _s[i]["label"],
+                    key=f"kb_sec_{_doc['key']}")
+            else:
+                _sec = st.selectbox(
+                    T["kb_jump_t"], options=list(range(len(_sections))),
+                    format_func=lambda i, _s=_sections: _s[i]["label"],
+                    key=f"kb_sec_{_doc['key']}")
+        with _c2:
+            _f1, _f2 = st.columns([3, 1])
+            with _f1:
+                _find_q = st.text_input(T["kb_find_ph"], placeholder=T["kb_find_ph"],
+                                        label_visibility="collapsed",
+                                        key=f"kb_find_{_doc['key']}")
+            with _f2:
+                _find_go = st.button(T["kb_find_btn"], width="stretch",
+                                     key=f"kb_find_go_{_doc['key']}")
+        if _find_go and _find_q.strip():
+            _toks2 = [t for t in _find_q.replace("，", " ").split() if len(t) >= 2]
+            _hits = []
+            for _rec in _sections:
+                for _pp in _kb_paragraphs(_rec["text"]):
+                    if any(t in _pp for t in _toks2):
+                        _hits.append((_rec["label"], _pp))
+            if _hits:
                 st.markdown(
-                    f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
-                    f'padding:12px 16px;margin:8px 0 6px;">'
-                    f'<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:baseline;">'
-                    f'<span style="font-size:15.5px;font-weight:700;color:{C["text"]};">{_doc["title"]}</span>'
-                    f'<span style="font-family:monospace;font-size:12.5px;color:{C["blue"]};">{_doc["no"]}</span>'
-                    + (f'<span style="font-size:12px;font-weight:700;color:{C["green"]};">'
-                       f'✓ {T["kb_full_avail"]}</span>' if _has_txt else "")
-                    + f'</div>'
-                    f'<div style="font-size:13px;color:{C["muted"]};margin-top:4px;">'
-                    f'{_doc["auth"]} · {_doc["scope"]}</div></div>',
+                    f'<div style="font-size:13.5px;color:{C["silver"]};margin:2px 0 8px;">'
+                    f'{T["kb_find_hits"].format(n=len(_hits))} · '
+                    f'{" / ".join(sorted({h[0] for h in _hits})[:3])}</div>',
                     unsafe_allow_html=True)
-                if _pdf and _pdf.exists():
-                    _sz = _pdf.stat().st_size / 1048576
-                    if _sz <= 30:
-                        st.download_button(T["kb_dl_pdf"], data=_kb_pdf(str(_pdf)),
-                                           file_name=_pdf.name, mime="application/pdf",
-                                           key=f"kbdl_{_doc['key']}")
-                    else:
-                        st.caption(T["kb_dl_big"].format(mb=int(_sz)))
-                if not _has_txt:
-                    st.caption(T["kb_pdf_only"])
-                    continue
-                with st.expander(T["kb_open_full"], expanded=False):
-                    _text = _kb_read(str(_doc["path"]))
-                    _sections = _kb_sections(_text)
-                    _has_ch = bool(_sections) and _sections[0].get("chapter")
-                    _c1, _c2 = st.columns([3, 2])
-                    with _c1:
-                        if _has_ch:
-                            _chs = sorted({s["chapter"] for s in _sections})
-                            _ch = st.selectbox(
-                                T["kb_ch_t"], options=_chs,
-                                format_func=lambda c, _s=_sections: f'Chapter {c} · ' + next(
-                                    (_x["ch_title"] for _x in _s if _x["chapter"] == c), ""),
-                                key=f"kb_ch_{_doc['key']}")
-                            _subs = [i for i, s in enumerate(_sections) if s["chapter"] == _ch]
-                            _sec = st.selectbox(
-                                T["kb_jump_t"], options=_subs,
-                                format_func=lambda i, _s=_sections: _s[i]["label"],
-                                key=f"kb_sec_{_doc['key']}")
-                        else:
-                            _sec = st.selectbox(
-                                T["kb_jump_t"], options=list(range(len(_sections))),
-                                format_func=lambda i, _s=_sections: _s[i]["label"],
-                                key=f"kb_sec_{_doc['key']}")
-                    with _c2:
-                        _f1, _f2 = st.columns([3, 1])
-                        with _f1:
-                            _find_q = st.text_input(T["kb_find_ph"], placeholder=T["kb_find_ph"],
-                                                    label_visibility="collapsed",
-                                                    key=f"kb_find_{_doc['key']}")
-                        with _f2:
-                            _find_go = st.button(T["kb_find_btn"], width="stretch",
-                                                 key=f"kb_find_go_{_doc['key']}")
-                    if _find_go and _find_q.strip():
-                        _toks2 = [t for t in _find_q.replace("，", " ").split() if len(t) >= 2]
-                        _hits = []
-                        for _rec in _sections:
-                            for _pp in _kb_paragraphs(_rec["text"]):
-                                if any(t in _pp for t in _toks2):
-                                    _hits.append((_rec["label"], _pp))
-                        if _hits:
-                            st.markdown(
-                                f'<div style="font-size:13.5px;color:{C["silver"]};margin:2px 0 8px;">'
-                                f'{T["kb_find_hits"].format(n=len(_hits))} · '
-                                f'{" / ".join(sorted({h[0] for h in _hits})[:3])}</div>',
-                                unsafe_allow_html=True)
-                            st.markdown(_kb_html([p for _, p in _hits[:40]], tokens=_toks2),
-                                        unsafe_allow_html=True)
-                        else:
-                            st.info(T["kb_find_none"])
-                    else:
-                        _body = _sections[_sec]["text"] if _sections else ""
-                        _paras = _kb_paragraphs(_body)
-                        _shown = _paras[:80]
-                        st.markdown(_kb_html(_shown), unsafe_allow_html=True)
-                        if len(_paras) > len(_shown):
-                            st.caption(T["kb_paras_more"].format(n=len(_shown)))
+                st.markdown(_kb_html([p for _, p in _hits[:40]], tokens=_toks2),
+                            unsafe_allow_html=True)
+            else:
+                st.info(T["kb_find_none"])
+        else:
+            _body = _sections[_sec]["text"] if _sections else ""
+            _paras = _kb_paragraphs(_body)
+            _shown = _paras[:80]
+            st.markdown(_kb_html(_shown), unsafe_allow_html=True)
+            if len(_paras) > len(_shown):
+                st.caption(T["kb_paras_more"].format(n=len(_shown)))
+
+    # 中国文档：直接展示
+    st.markdown(f'<div style="font-size:16px;font-weight:700;color:{C["red"]};margin:4px 0 2px;">'
+                f'🇨🇳 {T["kb_std_cn"]}</div>', unsafe_allow_html=True)
+    for _doc in [d for d in _KB_DOCS if d["std"] == "cn"]:
+        _kb_doc_card(_doc)
+        _kb_doc_pdf(_doc)
+        if _doc["path"] and _doc["path"].exists():
+            with st.expander(T["kb_open_full"], expanded=False):
+                _kb_reader(_doc)
+        else:
+            st.caption(T["kb_pdf_only"])
+
+    # 新加坡文档：收成一个大类
+    _sg_all = [d for d in _KB_DOCS if d["std"] == "sg"]
+    with st.expander(f'🇸🇬 {T["kb_std_sg"]} · {len(_sg_all)} 部文档 · '
+                     f'Fire Code 2023 及配套法规', expanded=False):
+        _pick = st.selectbox(
+            T["kb_doc_t"], options=[d["key"] for d in _sg_all],
+            format_func=lambda k, _d=_sg_all: next(
+                f'{d["title"]} · {d["no"]}' for d in _d if d["key"] == k),
+            key="kb_sg_pick")
+        _doc = next(d for d in _sg_all if d["key"] == _pick)
+        _kb_doc_card(_doc)
+        _kb_doc_pdf(_doc)
+        if _doc["path"] and _doc["path"].exists():
+            _kb_reader(_doc)
+        else:
+            st.caption(T["kb_pdf_only"])
     st.caption(T["kb_more_pdf"])
 
 # ---- ARCHITECTURE PAGE ----
