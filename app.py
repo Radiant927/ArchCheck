@@ -2891,7 +2891,7 @@ elif st.session_state.page == "kb":
     _mode = T["kb_mode_sem"] if _has_index else T["kb_mode_kw"]
     _stats = [
         ("2", T["kb_stat_stds"]),
-        ("5", T["kb_stat_doms"]),
+        ("6", T["kb_stat_doms"]),
         (f"{_chars / 10000:.0f}", T["kb_stat_chars"]),
         (f'{_rc.get("cn", 0) + _rc.get("sg", 0)}', T["kb_stat_rules"]),
         (_mode, T["kb_stat_mode"]),
@@ -2918,7 +2918,7 @@ elif st.session_state.page == "kb":
             f'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;'
             f'color:{C["text"]};font-weight:600;">'
             f'<span>规则 {_rc.get("cn", 0)} 条</span>'
-            f'<span>{T["kb_cover_dom"]} 5 / 5</span>'
+            f'<span>{T["kb_cover_dom"]} 6 类</span>'
             f'<span>{T["kb_rule_refs"]} {len(_cn_refs)} 部</span></div>'
             f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'
             + "".join(f'<span style="font-size:12px;font-weight:600;background:{C["red"]}10;'
@@ -2931,26 +2931,31 @@ elif st.session_state.page == "kb":
     with _sc2:
         _sg_docs = [d for d in _KB_DOCS if d["std"] == "sg"]
         _sg_refs = _kb_refs("sg")
-        st.markdown(
-            f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
-            f'padding:16px 20px;border-top:3px solid {C["blue"]};min-height:236px;">'
-            f'<div style="font-size:18px;font-weight:800;color:{C["text"]};">'
-            f'🇸🇬 {T["kb_std_sg"]}</div>'
-            f'<div style="font-size:13px;color:{C["muted"]};margin-top:6px;line-height:1.65;">'
-            f'{T["kb_sys_sg_note"]}</div>'
-            f'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;'
-            f'color:{C["text"]};font-weight:600;">'
-            f'<span>规则 {_rc.get("sg", 0)} 条</span>'
-            f'<span>{T["kb_cover_dom"]} 5 / 5</span>'
-            f'<span>{T["kb_rule_refs"]} {len(_sg_refs)} 部</span></div>'
-            f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'
-            + "".join(f'<span style="font-size:12px;font-weight:600;background:{C["blue"]}10;'
-                      f'color:{C["blue"]};padding:2px 8px;border-radius:8px;">{r}</span>'
-                      for r in list(_sg_refs)[:6])
-            + (f'<span style="font-size:12px;color:{C["silver"]};">…</span>' if len(_sg_refs) > 6 else "")
-            + f'</div><div style="font-size:12.5px;color:{C["silver"]};margin-top:10px;">'
-            f'{T["kb_full_docs"]}：{" · ".join(d["no"] for d in _sg_docs)}</div></div>',
-            unsafe_allow_html=True)
+        with st.expander(
+                f'🇸🇬 {T["kb_std_sg"]} · {len(_sg_docs)} 部 · 11 章 · '
+                f'规则 {_rc.get("sg", 0)} 条',
+                expanded=False):
+            st.markdown(
+                f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
+                f'padding:16px 20px;border-top:3px solid {C["blue"]};">'
+                f'<div style="font-size:13px;color:{C["muted"]};line-height:1.65;">'
+                f'{T["kb_sys_sg_note"]}</div>'
+                f'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;'
+                f'color:{C["text"]};font-weight:600;">'
+                f'<span>规则 {_rc.get("sg", 0)} 条</span>'
+                f'<span>{T["kb_cover_dom"]} 6 类</span>'
+                f'<span>{T["kb_rule_refs"]} {len(_sg_refs)} 部</span></div>'
+                f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'
+                + "".join(f'<span style="font-size:12px;font-weight:600;background:{C["blue"]}10;'
+                          f'color:{C["blue"]};padding:2px 8px;border-radius:8px;">{r}</span>'
+                          for r in list(_sg_refs)[:6])
+                + (f'<span style="font-size:12px;color:{C["silver"]};">…</span>' if len(_sg_refs) > 6 else "")
+                + f'</div>'
+                f'<div style="font-size:13px;color:{C["muted"]};margin-top:12px;line-height:1.8;">'
+                + "".join(f'<div>· <b>{d["title"]}</b>'
+                          f'<span style="color:{C["silver"]};"> — {d["no"]}</span></div>'
+                          for d in _sg_docs)
+                + f'</div></div>', unsafe_allow_html=True)
 
     # ---- RAG retrieval demo ---------------------------------------------
     st.markdown(_sec_head(T["kb_rag_t"], C["blue"]), unsafe_allow_html=True)
@@ -2993,17 +2998,6 @@ elif st.session_state.page == "kb":
     st.markdown(_sec_head(T["kb_cat_t"], C["orange"]), unsafe_allow_html=True)
     st.caption(T["kb_cat_hint"])
 
-    def _snip(text, kws, n=170):
-        pos = -1
-        for _kw in kws:
-            _p = text.find(_kw)
-            if _p != -1 and (pos == -1 or _p < pos):
-                pos = _p
-        if pos < 0:
-            return ""
-        return " ".join(text[max(0, pos - 40): pos + n].split())
-
-    _cn_text = _kb_read(str(next(d for d in _KB_DOCS if d["key"] == "gb55037")["path"]))
     _fc_doc = next(d for d in _KB_DOCS if d["key"] == "fc2023")
     _fc_secs = _kb_sections(_kb_read(str(_fc_doc["path"])))
     _fc_chs = {}
@@ -3012,40 +3006,83 @@ elif st.session_state.page == "kb":
             _fc_chs.setdefault(_srec["chapter"], {"title": _srec["ch_title"],
                                                  "clauses": []})["clauses"].append(_srec)
 
-    _domains = [
-        (T["kb_dom_1"], ["防火间距", "消防车道", "登高操作场地"], [4]),
-        (T["kb_dom_2"], ["耐火等级", "耐火极限", "防火分区", "防火分隔", "防火门"], [3]),
-        (T["kb_dom_3"], ["安全出口", "疏散楼梯", "疏散距离", "避难", "疏散"], [2, 9]),
-        (T["kb_dom_4"], ["消防用电", "应急照明", "备用电源", "配电"], [5, 8]),
-        (T["kb_dom_5"], ["消火栓", "消防给水", "自动灭火", "灭火器", "防烟"], [6, 7, 10]),
+    _cn_rules = []
+    for _rf in sorted((_KB_ROOT.parent / "standards" / "cn").glob("*_rules.json")):
+        _disc = _rf.name.split("_")[0]
+        _data = json.loads(_rf.read_text(encoding="utf-8"))
+        for _r in (_data.get("rules", _data) if isinstance(_data, dict) else _data):
+            _r["_disc"] = _disc
+            _cn_rules.append(_r)
+
+    @st.cache_data(show_spinner=False)
+    def _rule_evid(q: str):
+        return _retrieve_evidence(q, 1)
+
+    _cats = [
+        (T["kb_dom_1"], "civil", [2, 3, 6]),
+        (T["kb_dom_2"], "building", [1, 10]),
+        (T["kb_dom_3"], "eee", [5, 8]),
+        (T["kb_dom_4"], "structural", [3]),
+        (T["kb_dom_5"], "mep", [6, 7]),
+        (T["kb_dom_6"], "accessibility", [2, 9]),
     ]
-    for _name, _kws, _chs in _domains:
-        _cn_hits = sum(_cn_text.count(k) for k in _kws)
+    _SEV_COL = {"High": C["red"], "Medium": C["orange"], "Low": C["silver"]}
+    for _name, _disc, _chs in _cats:
+        _rs = [r for r in _cn_rules if r["_disc"] == _disc]
+        if not _rs:
+            continue
         _cl_n = sum(len(_fc_chs.get(c, {}).get("clauses", [])) for c in _chs)
         _ch_txt = " + ".join(f"Ch{c}" for c in _chs)
-        with st.expander(f'{_name} · 🇨🇳 {T["kb_mentions"].format(n=_cn_hits)}'
+        with st.expander(f'{_name} · 🇨🇳 {T["kb_rules_n"].format(n=len(_rs))}'
                          f' ｜ 🇸🇬 {_ch_txt}（{T["kb_clause_n"].format(n=_cl_n)}）'):
-            _cc1, _cc2 = st.columns(2)
-            with _cc1:
-                _sn = _snip(_cn_text, _kws)
-                st.markdown(
-                    f'<div style="font-size:12.5px;color:{C["red"]};font-weight:700;'
-                    f'margin-bottom:4px;">🇨🇳 GB 55037 · {T["kb_mentions"].format(n=_cn_hits)}</div>'
-                    f'<div style="font-size:13.5px;color:#3d454d;line-height:1.75;">'
-                    f'{html.escape(_sn)}…</div>', unsafe_allow_html=True)
-            with _cc2:
-                _first_ch = next((c for c in _chs if c in _fc_chs), None)
-                if _first_ch is not None:
-                    _rec = _fc_chs[_first_ch]
-                    _cl0 = _rec["clauses"][0]
-                    _first = " ".join(_kb_paragraphs(_cl0["text"])[:1])[:180]
+            _lc, _rc2 = st.columns([3, 1])
+            with _lc:
+                for _r in _rs:
+                    _cond = (f'{_r.get("field", "")} {_r.get("operator", "")} '
+                             f'{_r.get("threshold", "")}{_r.get("unit", "")}')
+                    _sev = _r.get("severity", "")
+                    _sev_col = _SEV_COL.get(_sev, C["silver"])
+                    _ev = _rule_evid(f'{_r.get("name", "")} {_r.get("code_ref", "")}')
+                    _ev_html = ""
+                    if _ev:
+                        _e0 = _ev[0]
+                        _doc_t = _DOC_BY_FILE.get(_e0.get("doc", ""), _e0.get("doc", ""))
+                        _ev_html = (
+                            f'<div style="font-size:12px;color:{C["silver"]};margin-top:4px;'
+                            f'line-height:1.6;">📜 {T["kb_rule_evid"]}：'
+                            f'{html.escape(str(_e0.get("text", ""))[:110])}… '
+                            f'<span style="font-family:monospace;">[{html.escape(_doc_t)}]</span></div>')
                     st.markdown(
-                        f'<div style="font-size:12.5px;color:{C["blue"]};font-weight:700;'
-                        f'margin-bottom:4px;">🇸🇬 Fire Code · Chapter {_first_ch} · {_rec["title"]}'
-                        f'（{T["kb_clause_n"].format(n=len(_rec["clauses"]))}）</div>'
-                        f'<div style="font-size:13.5px;color:#3d454d;line-height:1.75;">'
-                        f'<b style="color:{C["blue"]};">{html.escape(_cl0["label"])}</b><br>'
-                        f'{html.escape(_first)}…</div>', unsafe_allow_html=True)
+                        f'<div style="background:#fff;border:1px solid {C["border"]};'
+                        f'border-radius:6px;padding:10px 14px;margin-bottom:6px;">'
+                        f'<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;">'
+                        f'<span style="font-weight:700;font-size:14px;color:{C["text"]};">'
+                        f'{_r.get("name", "")}</span>'
+                        f'<span style="font-family:monospace;font-size:12px;color:{C["blue"]};'
+                        f'background:{C["blue"]}0F;padding:1px 8px;border-radius:4px;">'
+                        f'{html.escape(_cond)}</span>'
+                        f'<span style="font-size:11.5px;font-weight:700;color:{_sev_col};'
+                        f'background:{_sev_col}14;padding:1px 8px;border-radius:8px;">{_sev}</span>'
+                        f'<span style="font-size:11.5px;color:{C["silver"]};margin-left:auto;">'
+                        f'📋 {_r.get("code_ref", "")}</span></div>'
+                        f'<div style="font-size:13px;color:{C["muted"]};margin-top:4px;">'
+                        f'{_r.get("description", "")}</div>{_ev_html}</div>',
+                        unsafe_allow_html=True)
+            with _rc2:
+                st.markdown(
+                    f'<div style="font-size:12.5px;color:{C["silver"]};margin-bottom:6px;">'
+                    f'{T["kb_sg_chapter_side"]}</div>', unsafe_allow_html=True)
+                for _c in _chs:
+                    _rec = _fc_chs.get(_c)
+                    if _rec:
+                        st.markdown(
+                            f'<div style="font-size:12.5px;color:{C["muted"]};'
+                            f'background:{C["blue"]}08;border-left:2px solid {C["blue"]}60;'
+                            f'padding:4px 8px;margin-bottom:4px;line-height:1.5;">'
+                            f'<b>Ch{_c}</b> {html.escape(_rec["title"])}'
+                            f'<span style="color:{C["silver"]};"> · '
+                            f'{T["kb_clause_n"].format(n=len(_rec["clauses"]))}</span></div>',
+                            unsafe_allow_html=True)
     st.caption(T["kb_cat_foot"])
 
     # ---- documents: full text on demand + PDF ---------------------------
