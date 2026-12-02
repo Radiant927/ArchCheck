@@ -234,6 +234,13 @@ button[kind="secondary"] p {{ font-size:15px !important; }}
 [data-testid="stSidebar"][aria-expanded="true"] > div:first-child {{ width: 240px !important; }}
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap: 0.55rem; }}
 [data-testid="stSidebar"] .block-container {{ padding-left: 1rem; padding-right: 1rem; }}
+/* KB reader toolbar (章节导航 / 文档内检索) — tinted, clearly separated from bg */
+[class*="st-key-kb_nav_"] {{
+    background: #F2F7FC !important;
+    border: 1px solid {C["blue"]}40 !important;
+    border-radius: 8px !important;
+    padding: 12px 14px !important;
+}}
 </style>""", unsafe_allow_html=True)
 
 # INIT SESSION STATE
@@ -3104,34 +3111,41 @@ elif st.session_state.page == "kb":
         _text = _kb_read(str(_doc["path"]))
         _sections = _kb_sections(_text)
         _has_ch = bool(_sections) and _sections[0].get("chapter")
-        _c1, _c2 = st.columns([3, 2])
-        with _c1:
-            if _has_ch:
-                _chs = sorted({s["chapter"] for s in _sections})
-                _ch = st.selectbox(
-                    T["kb_ch_t"], options=_chs,
-                    format_func=lambda c, _s=_sections: f'Chapter {c} · ' + next(
-                        (_x["ch_title"] for _x in _s if _x["chapter"] == c), ""),
-                    key=f"kb_ch_{_doc['key']}")
-                _subs = [i for i, s in enumerate(_sections) if s["chapter"] == _ch]
-                _sec = st.selectbox(
-                    T["kb_jump_t"], options=_subs,
-                    format_func=lambda i, _s=_sections: _s[i]["label"],
-                    key=f"kb_sec_{_doc['key']}")
-            else:
-                _sec = st.selectbox(
-                    T["kb_jump_t"], options=list(range(len(_sections))),
-                    format_func=lambda i, _s=_sections: _s[i]["label"],
-                    key=f"kb_sec_{_doc['key']}")
-        with _c2:
-            _f1, _f2 = st.columns([3, 1])
-            with _f1:
-                _find_q = st.text_input(T["kb_find_ph"], placeholder=T["kb_find_ph"],
-                                        label_visibility="collapsed",
-                                        key=f"kb_find_{_doc['key']}")
-            with _f2:
-                _find_go = st.button(T["kb_find_btn"], width="stretch",
-                                     key=f"kb_find_go_{_doc['key']}")
+        with st.container(border=True, key=f"kb_nav_{_doc['key']}"):
+            _c1, _c2 = st.columns([3, 2])
+            with _c1:
+                st.markdown(
+                    f'<div style="font-size:13.5px;font-weight:700;color:{C["blue"]};'
+                    f'margin:0 0 4px;">{T["kb_nav_t"]}</div>', unsafe_allow_html=True)
+                if _has_ch:
+                    _chs = sorted({s["chapter"] for s in _sections})
+                    _ch = st.selectbox(
+                        T["kb_ch_t"], options=_chs,
+                        format_func=lambda c, _s=_sections: f'Chapter {c} · ' + next(
+                            (_x["ch_title"] for _x in _s if _x["chapter"] == c), ""),
+                        key=f"kb_ch_{_doc['key']}", label_visibility="collapsed")
+                    _subs = [i for i, s in enumerate(_sections) if s["chapter"] == _ch]
+                    _sec = st.selectbox(
+                        T["kb_jump_t"], options=_subs,
+                        format_func=lambda i, _s=_sections: _s[i]["label"],
+                        key=f"kb_sec_{_doc['key']}", label_visibility="collapsed")
+                else:
+                    _sec = st.selectbox(
+                        T["kb_jump_t"], options=list(range(len(_sections))),
+                        format_func=lambda i, _s=_sections: _s[i]["label"],
+                        key=f"kb_sec_{_doc['key']}", label_visibility="collapsed")
+            with _c2:
+                st.markdown(
+                    f'<div style="font-size:13.5px;font-weight:700;color:{C["orange"]};'
+                    f'margin:0 0 4px;">{T["kb_find_t"]}</div>', unsafe_allow_html=True)
+                _f1, _f2 = st.columns([3, 1])
+                with _f1:
+                    _find_q = st.text_input(T["kb_find_ph"], placeholder=T["kb_find_ph"],
+                                            label_visibility="collapsed",
+                                            key=f"kb_find_{_doc['key']}")
+                with _f2:
+                    _find_go = st.button(T["kb_find_btn"], type="primary", width="stretch",
+                                         key=f"kb_find_go_{_doc['key']}")
         if _find_go and _find_q.strip():
             _toks2 = [t for t in _find_q.replace("，", " ").split() if len(t) >= 2]
             _hits = []
