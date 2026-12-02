@@ -2910,11 +2910,9 @@ elif st.session_state.page == "kb":
         _cn_refs = _kb_refs("cn")
         st.markdown(
             f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
-            f'padding:16px 20px;border-top:3px solid {C["red"]};min-height:236px;">'
+            f'padding:16px 20px;border-top:3px solid {C["red"]};">'
             f'<div style="font-size:18px;font-weight:800;color:{C["text"]};">'
             f'🇨🇳 {T["kb_std_cn"]}</div>'
-            f'<div style="font-size:13px;color:{C["muted"]};margin-top:6px;line-height:1.65;">'
-            f'{T["kb_sys_cn_note"]}</div>'
             f'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;'
             f'color:{C["text"]};font-weight:600;">'
             f'<span>规则 {_rc.get("cn", 0)} 条</span>'
@@ -2925,19 +2923,16 @@ elif st.session_state.page == "kb":
                       f'color:{C["red"]};padding:2px 8px;border-radius:8px;">{r}</span>'
                       for r in list(_cn_refs)[:6])
             + (f'<span style="font-size:12px;color:{C["silver"]};">…</span>' if len(_cn_refs) > 6 else "")
-            + f'</div><div style="font-size:12.5px;color:{C["silver"]};margin-top:10px;">'
-            f'{T["kb_full_docs"]}：{" · ".join(d["no"] for d in _cn_docs)}</div></div>',
+            + f'</div></div>',
             unsafe_allow_html=True)
     with _sc2:
         _sg_docs = [d for d in _KB_DOCS if d["std"] == "sg"]
         _sg_refs = _kb_refs("sg")
         st.markdown(
             f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
-            f'padding:16px 20px;border-top:3px solid {C["blue"]};min-height:236px;">'
+            f'padding:16px 20px;border-top:3px solid {C["blue"]};">'
             f'<div style="font-size:18px;font-weight:800;color:{C["text"]};">'
             f'🇸🇬 {T["kb_std_sg"]}</div>'
-            f'<div style="font-size:13px;color:{C["muted"]};margin-top:6px;line-height:1.65;">'
-            f'{T["kb_sys_sg_note"]}</div>'
             f'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;'
             f'color:{C["text"]};font-weight:600;">'
             f'<span>规则 {_rc.get("sg", 0)} 条</span>'
@@ -2948,8 +2943,7 @@ elif st.session_state.page == "kb":
                       f'color:{C["blue"]};padding:2px 8px;border-radius:8px;">{r}</span>'
                       for r in list(_sg_refs)[:6])
             + (f'<span style="font-size:12px;color:{C["silver"]};">…</span>' if len(_sg_refs) > 6 else "")
-            + f'</div><div style="font-size:12.5px;color:{C["silver"]};margin-top:10px;">'
-            f'{T["kb_full_docs"]}：{" · ".join(d["no"] for d in _sg_docs)}</div></div>',
+            + f'</div></div>',
             unsafe_allow_html=True)
 
     # ---- RAG retrieval demo ---------------------------------------------
@@ -3045,7 +3039,7 @@ elif st.session_state.page == "kb":
                         _ev_html = (
                             f'<div style="font-size:12px;color:{C["silver"]};margin-top:4px;'
                             f'line-height:1.6;">📜 {T["kb_rule_evid"]}：'
-                            f'{html.escape(str(_e0.get("text", ""))[:110])}… '
+                            f'{html.escape(str(_e0.get("text", ""))[:84])}… '
                             f'<span style="font-family:monospace;">[{html.escape(_doc_t)}]</span></div>')
                     st.markdown(
                         f'<div style="background:#fff;border:1px solid {C["border"]};'
@@ -3059,9 +3053,7 @@ elif st.session_state.page == "kb":
                         f'<span style="font-size:11.5px;font-weight:700;color:{_sev_col};'
                         f'background:{_sev_col}14;padding:1px 8px;border-radius:8px;">{_sev}</span>'
                         f'<span style="font-size:11.5px;color:{C["silver"]};margin-left:auto;">'
-                        f'📋 {_r.get("code_ref", "")}</span></div>'
-                        f'<div style="font-size:13px;color:{C["muted"]};margin-top:4px;">'
-                        f'{_r.get("description", "")}</div>{_ev_html}</div>',
+                        f'📋 {_r.get("code_ref", "")}</span></div>{_ev_html}</div>',
                         unsafe_allow_html=True)
             with _rc2:
                 st.markdown(
@@ -3078,7 +3070,6 @@ elif st.session_state.page == "kb":
                             f'<span style="color:{C["silver"]};"> · '
                             f'{T["kb_clause_n"].format(n=len(_rec["clauses"]))}</span></div>',
                             unsafe_allow_html=True)
-    st.caption(T["kb_cat_foot"])
 
     # ---- documents: full text on demand + PDF ---------------------------
     st.markdown(_sec_head(T["kb_docs_sec"], C["blue"]), unsafe_allow_html=True)
@@ -3094,8 +3085,8 @@ elif st.session_state.page == "kb":
             + (f'<span style="font-size:12px;font-weight:700;color:{C["green"]};">'
                f'✓ {T["kb_full_avail"]}</span>' if _has_txt else "")
             + f'</div>'
-            f'<div style="font-size:13px;color:{C["muted"]};margin-top:4px;">'
-            f'{_doc["auth"]} · {_doc["scope"]}</div></div>',
+            f'<div style="font-size:12.5px;color:{C["silver"]};margin-top:4px;">'
+            f'{_doc["auth"]}</div></div>',
             unsafe_allow_html=True)
 
     def _kb_doc_pdf(_doc):
@@ -3193,7 +3184,6 @@ elif st.session_state.page == "kb":
                 _kb_reader(_doc)
             else:
                 st.caption(T["kb_pdf_only"])
-    st.caption(T["kb_more_pdf"])
 
 # ---- ARCHITECTURE PAGE ----
 elif st.session_state.page == "architecture":
