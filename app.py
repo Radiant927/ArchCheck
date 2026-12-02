@@ -2886,28 +2886,8 @@ elif st.session_state.page == "kb":
                 unsafe_allow_html=True)
     st.markdown(f'<div style="font-size:42px;font-weight:800;color:{C["text"]};line-height:1.2;">'
                 f'{T["kb_title"]}</div>', unsafe_allow_html=True)
-    st.markdown(f'<div style="font-size:15.5px;color:{C["muted"]};margin:10px 0 4px;'
-                f'max-width:980px;line-height:1.7;">{T["kb_sub"]}</div>', unsafe_allow_html=True)
 
-    # ---- stat strip ------------------------------------------------------
-    _txt_docs = [d for d in _KB_DOCS if d["path"] and d["path"].exists()]
-    _chars = sum(len(_kb_read(str(d["path"]))) for d in _txt_docs)
     _rc = _kb_rule_counts()
-    _has_index = ((_KB_ROOT / "_semantic" / "index.npz").exists()
-                  and not os.environ.get("DISABLE_SEMANTIC"))
-    _mode = T["kb_mode_sem"] if _has_index else T["kb_mode_kw"]
-    _stats = [
-        ("2", T["kb_stat_stds"]),
-        ("6", T["kb_stat_doms"]),
-        (f"{_chars / 10000:.0f}", T["kb_stat_chars"]),
-        (f'{_rc.get("cn", 0) + _rc.get("sg", 0)}', T["kb_stat_rules"]),
-        (_mode, T["kb_stat_mode"]),
-    ]
-    _cols = st.columns(5)
-    for _c, (_v, _l) in zip(_cols, _stats):
-        with _c:
-            st.markdown(f'<div class="aicher-stat"><div class="value">{_v}</div>'
-                        f'<div class="label">{_l}</div></div>', unsafe_allow_html=True)
 
     # ---- 两套规范 · 收录构成 ---------------------------------------------
     st.markdown(_sec_head(T["kb_sys_t"], C["purple"]), unsafe_allow_html=True)
