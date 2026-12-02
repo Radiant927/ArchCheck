@@ -3166,34 +3166,33 @@ elif st.session_state.page == "kb":
             if len(_paras) > len(_shown):
                 st.caption(T["kb_paras_more"].format(n=len(_shown)))
 
-    # 中国文档：直接展示
-    st.markdown(f'<div style="font-size:16px;font-weight:700;color:{C["red"]};margin:4px 0 2px;">'
-                f'🇨🇳 {T["kb_std_cn"]}</div>', unsafe_allow_html=True)
-    for _doc in [d for d in _KB_DOCS if d["std"] == "cn"]:
-        _kb_doc_card(_doc)
-        _kb_doc_pdf(_doc)
-        if _doc["path"] and _doc["path"].exists():
-            with st.expander(T["kb_open_full"], expanded=False):
+    # 左右两个页签：中国文档直接展示；新加坡 5 部收成一个大类
+    _doc_tabs = st.tabs([T["kb_std_cn"], T["kb_std_sg"]])
+    with _doc_tabs[0]:
+        for _doc in [d for d in _KB_DOCS if d["std"] == "cn"]:
+            _kb_doc_card(_doc)
+            _kb_doc_pdf(_doc)
+            if _doc["path"] and _doc["path"].exists():
+                with st.expander(T["kb_open_full"], expanded=False):
+                    _kb_reader(_doc)
+            else:
+                st.caption(T["kb_pdf_only"])
+    with _doc_tabs[1]:
+        _sg_all = [d for d in _KB_DOCS if d["std"] == "sg"]
+        with st.expander(f'🇸🇬 Fire Code 2023 及配套法规 · {len(_sg_all)} 部文档',
+                         expanded=False):
+            _pick = st.selectbox(
+                T["kb_doc_t"], options=[d["key"] for d in _sg_all],
+                format_func=lambda k, _d=_sg_all: next(
+                    f'{d["title"]} · {d["no"]}' for d in _d if d["key"] == k),
+                key="kb_sg_pick")
+            _doc = next(d for d in _sg_all if d["key"] == _pick)
+            _kb_doc_card(_doc)
+            _kb_doc_pdf(_doc)
+            if _doc["path"] and _doc["path"].exists():
                 _kb_reader(_doc)
-        else:
-            st.caption(T["kb_pdf_only"])
-
-    # 新加坡文档：收成一个大类
-    _sg_all = [d for d in _KB_DOCS if d["std"] == "sg"]
-    with st.expander(f'🇸🇬 {T["kb_std_sg"]} · {len(_sg_all)} 部文档 · '
-                     f'Fire Code 2023 及配套法规', expanded=False):
-        _pick = st.selectbox(
-            T["kb_doc_t"], options=[d["key"] for d in _sg_all],
-            format_func=lambda k, _d=_sg_all: next(
-                f'{d["title"]} · {d["no"]}' for d in _d if d["key"] == k),
-            key="kb_sg_pick")
-        _doc = next(d for d in _sg_all if d["key"] == _pick)
-        _kb_doc_card(_doc)
-        _kb_doc_pdf(_doc)
-        if _doc["path"] and _doc["path"].exists():
-            _kb_reader(_doc)
-        else:
-            st.caption(T["kb_pdf_only"])
+            else:
+                st.caption(T["kb_pdf_only"])
     st.caption(T["kb_more_pdf"])
 
 # ---- ARCHITECTURE PAGE ----
