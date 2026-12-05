@@ -1444,60 +1444,40 @@ elif st.session_state.page == "home":
 # ---- UPLOAD PAGE ----
 elif st.session_state.page == "upload":
     st.markdown(
-        f'<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:2px;">'
-        f'<span style="font-size:clamp(40px,7vw,56px);font-weight:800;letter-spacing:-0.8px;color:{C["text"]};">ArchCheck</span>'
-        f'<span class="aicher-label" style="margin:0;">{T["sec_platform"]}</span></div>',
-        unsafe_allow_html=True,
-    )
+        f'<div class="aicher-label" style="margin-bottom:6px;">{T["nav_upload"]}</div>',
+        unsafe_allow_html=True)
     st.markdown(
-        f'<div class="aicher-band">'
+        f'<div style="font-size:30px;font-weight:800;color:{C["text"]};line-height:1.25;">'
+        f'{T["work_hero_title"]}</div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div style="font-size:14.5px;color:{C["muted"]};margin:6px 0 4px;max-width:980px;'
+        f'line-height:1.65;">{T["hero_sub"]}</div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="aicher-band" style="margin-top:10px;">'
         f'<div class="band-civil"></div><div class="band-eee"></div><div class="band-bld"></div>'
         f'<div class="band-risk"></div><div class="band-pass"></div></div>',
-        unsafe_allow_html=True,
-    )
-    st.markdown(f"""<div style="max-width:960px;margin-bottom:8px;">
-    <div style="font-size:clamp(34px,6vw,64px);font-weight:800;line-height:1.15;color:{C["text"]};">
-    <span style="color:{C["blue"]};">{T["hero_3"]}</span>{T["hero_4"]}
-    </div>
-    <div style="margin-top:16px;font-size:20px;color:{C["muted"]};font-weight:300;line-height:1.55;">
-    {T["hero_sub"]}
-    </div>
-    </div>""", unsafe_allow_html=True)
+        unsafe_allow_html=True)
 
-    _chips = [
-        (C["blue"], T["chip_supervisor"]),
-        (C["text"], T["chip_parse"]),
-        (C["orange"], T["agent_judge"]),
-        (C["purple"], T["chip_search"]),
-        (C["green"], T["chip_analysts"]),
-        (C["red"], T["agent_reviewer"]),
-    ]
-    _chip_html = "".join(
-        f'<div style="display:flex;align-items:center;gap:10px;">'
-        f'<div style="width:14px;height:14px;background:{col};border-radius:2px;"></div>'
-        f'<span style="font-size:16px;font-weight:600;">{lbl}</span></div>'
-        for col, lbl in _chips)
-    st.markdown(f'<div style="display:flex;gap:26px;margin:24px 0 8px 0;flex-wrap:wrap;">'
-                f'{_chip_html}</div>', unsafe_allow_html=True)
-
-    st.markdown('<hr class="aicher-divider">', unsafe_allow_html=True)
-
-    f1, f2, f3, f4 = st.columns(4)
-    features = [
-        ("🏗️", C["blue"], T["feat1_t"], T["feat1_d"]),
-        ("⚖️", C["orange"], T["feat2_t"], T["feat2_d"]),
-        ("🔍", C["red"], T["feat3_t"], T["feat3_d"]),
-        ("🌐", C["purple"], T["feat4_t"], T["feat4_d"]),
-    ]
-    for col, (icon, color, title, desc) in zip([f1, f2, f3, f4], features):
-        with col:
-            st.markdown(f"""<div class="aicher-card">
-            <div class="aicher-feature-icon" style="background:{color}15;">{icon}</div>
-            <div style="font-weight:700;font-size:17px;color:{C["text"]};margin-bottom:6px;">{title}</div>
-            <div style="font-size:14px;color:{C["muted"]};line-height:1.65;white-space:pre-line;">{desc}</div>
-            </div>""", unsafe_allow_html=True)
-
-    st.markdown('<hr class="aicher-divider">', unsafe_allow_html=True)
+    # 首屏行动：解析完成后「开始审查」直接出现在顶部，无需滚动
+    _bdata_top = st.session_state.get("building_data")
+    if _bdata_top and _bdata_top.get("floors"):
+        if portal_client.backend_mode(portal_health(PORTAL_URL)) == "remote":
+            st.caption(T["agent_remote_param_note"])
+        _sb1, _sb2, _sb3 = st.columns([1, 2, 1])
+        with _sb2:
+            if st.button(T["start_btn"], type="primary", width="stretch",
+                         key="start_review_top"):
+                for state_key, bdata_key in (
+                        ("uploaded_service", "pipe_service"),
+                        ("uploaded_log", "maintenance_log"),
+                        ("uploaded_monitoring", "pipe_monitoring")):
+                    recs = st.session_state.get(state_key)
+                    if recs:
+                        _bdata_top[bdata_key] = recs
+                    else:
+                        _bdata_top.pop(bdata_key, None)
+                st.session_state.review_loading = True
+                st.rerun()
 
     c1, c2 = st.columns([1, 1])
 
@@ -1616,6 +1596,11 @@ elif st.session_state.page == "upload":
                             f'{T["ifc_door_w_lbl"]} {s["door_widths_m"]}m')
                     st.markdown(f'<div style="font-size:13px;color:{C["muted"]};padding:2px 0;">{line}</div>',
                                 unsafe_allow_html=True)
+                # 解析完成后立即 rerun 一次：让顶部「开始审查」按钮当屏出现
+                # （_parse_uploaded 有内容缓存，rerun 仅做秒级重放）
+                if st.session_state.get("_start_bar_for") != _ifc_src:
+                    st.session_state["_start_bar_for"] = _ifc_src
+                    st.rerun()
 
     with c2:
         st.markdown(
@@ -1637,26 +1622,39 @@ elif st.session_state.page == "upload":
             _render_params_editor(bdata, rooms_editable=(_n_rooms <= 150))
             _render_maint_uploaders(bdata)
 
-    # 审查按钮（解析成功后显示）
     _bdata = st.session_state.get("building_data")
-    if _bdata and _bdata.get("floors"):
-        if portal_client.backend_mode(portal_health(PORTAL_URL)) == "remote":
-            st.info(T["agent_remote_param_note"])
-        st.markdown("---")
-        sc1, sc2, sc3 = st.columns([1, 2, 1])
-        with sc2:
-            if st.button(T["start_btn"], type="primary", width="stretch"):
-                for state_key, bdata_key in (
-                        ("uploaded_service", "pipe_service"),
-                        ("uploaded_log", "maintenance_log"),
-                        ("uploaded_monitoring", "pipe_monitoring")):
-                    recs = st.session_state.get(state_key)
-                    if recs:
-                        _bdata[bdata_key] = recs
-                    else:
-                        _bdata.pop(bdata_key, None)
-                st.session_state.review_loading = True
-                st.rerun()
+
+    # 审查覆盖范围（四专业）收进折叠区，避免挤占首屏
+    _chips = [
+        (C["blue"], T["chip_supervisor"]),
+        (C["text"], T["chip_parse"]),
+        (C["orange"], T["agent_judge"]),
+        (C["purple"], T["chip_search"]),
+        (C["green"], T["chip_analysts"]),
+        (C["red"], T["agent_reviewer"]),
+    ]
+    _features = [
+        ("🏗️", C["blue"], T["feat1_t"], T["feat1_d"]),
+        ("⚖️", C["orange"], T["feat2_t"], T["feat2_d"]),
+        ("🔍", C["red"], T["feat3_t"], T["feat3_d"]),
+        ("🌐", C["purple"], T["feat4_t"], T["feat4_d"]),
+    ]
+    with st.expander(T["coverage_scope_t"], expanded=False):
+        _chip_html = "".join(
+            f'<div style="display:flex;align-items:center;gap:8px;">'
+            f'<div style="width:12px;height:12px;background:{col};border-radius:2px;"></div>'
+            f'<span style="font-size:14px;font-weight:600;">{lbl}</span></div>'
+            for col, lbl in _chips)
+        st.markdown(f'<div style="display:flex;gap:22px;margin:2px 0 12px;flex-wrap:wrap;">'
+                    f'{_chip_html}</div>', unsafe_allow_html=True)
+        _fc = st.columns(4)
+        for _col, (_icon, _color, _title, _desc) in zip(_fc, _features):
+            with _col:
+                st.markdown(f"""<div class="aicher-card">
+            <div class="aicher-feature-icon" style="background:{_color}15;">{_icon}</div>
+            <div style="font-weight:700;font-size:16px;color:{C["text"]};margin-bottom:6px;">{_title}</div>
+            <div style="font-size:13px;color:{C["muted"]};line-height:1.6;white-space:pre-line;">{_desc}</div>
+            </div>""", unsafe_allow_html=True)
 
     if _bdata is None:
         st.markdown(
@@ -1842,56 +1840,7 @@ elif st.session_state.page == "results":
         st.markdown(f'<div style="font-size:13px;color:{C["muted"]};margin:10px 0 4px;">'
                     f'{T["s_disc_check"]}：{"　".join(_cells)}</div>', unsafe_allow_html=True)
 
-        st.markdown(f'<div style="font-size:18px;font-weight:700;color:{C["text"]};margin-bottom:12px;">{T["export_t"]}</div>', unsafe_allow_html=True)
 
-        dc3, dc4 = st.columns(2)
-        with dc3:
-            report_html = generate_report(annotated_by_floor, all_issues, civil_r, eee_r, building_r, structural_r, mep_r, conflicts, STD_META,
-                                          predictive_r=predictive_r, predictive_ranking=predictive_ranking,
-                                          predictive_monitor=predictive_monitor)
-            st.download_button(T["dl_report"], data=report_html, file_name="archcheck_report.html", mime="text/html", width="stretch")
-            import openpyxl
-            _tlm = {"civil": T["disc_civil"], "eee": T["disc_eee"], "building": T["disc_bld"],
-                    "structural": T["disc_str"], "mep": T["disc_mep"], "conflict": T["disc_conf"]}
-            _wb = openpyxl.Workbook()
-            _ws = _wb.active
-            _ws.title = "Review"
-            _ws.append([T["col_rule"], T["col_title"], T["s_disc"], T["col_sev"],
-                        T["col_floor"], T["loc"], T["ref"], T["col_status"], T["review_evid"]])
-            for _iss in all_issues:
-                _ws.append([_xlsx_safe(_iss.get("rule_id", "")),
-                            _xlsx_safe(_iss.get("title", "")),
-                            _tlm.get(_iss.get("type", ""), _iss.get("type", "")),
-                            _xlsx_safe(_iss.get("severity", "")),
-                            _xlsx_safe(_iss.get("floor_name", "")),
-                            _xlsx_safe(_iss.get("location", "")),
-                            _xlsx_safe(_iss.get("code_ref", "")),
-                            _xlsx_safe(_iss.get("review_status", "")),
-                            _xlsx_safe((_iss.get("review_evidence", "") or "")[:120])])
-            _ssheet = _wb.create_sheet(T["excel_summary_sheet"], 0)
-            _ssheet.append([T["col_rule"], T["col_title"], T["col_sev"],
-                            T["col_count"], T["report_distribution"]])
-            for _c in engine.aggregate_issues(all_issues, group_by="rule"):
-                _ssheet.append([_xlsx_safe(_c["rule_id"]), _xlsx_safe(_c["title"]),
-                                _xlsx_safe(_c["severity"]), _c["count"],
-                                _xlsx_safe(" · ".join(f"{fl}×{n}"
-                                                      for fl, n in _c["by_floor"].items()))])
-            _xb = io.BytesIO()
-            _wb.save(_xb)
-            st.download_button(T["dl_excel"], data=_xb.getvalue(), file_name="archcheck_results.xlsx",
-                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
-        with dc4:
-            if st.button(T["new_review"], width="stretch"):
-                goto("upload")
-                st.session_state.uploaded_image = None
-                st.session_state.civil_results = []
-                st.session_state.eee_results = []
-                st.session_state.building_results = []
-                st.session_state.structural_results = []
-                st.session_state.mep_results = []
-                st.session_state.conflicts = []
-                st.session_state.all_issues = []
-                st.rerun()
 
 
     # ---- reusable renderers (split/full layout chosen in Tab 2)
@@ -2437,9 +2386,11 @@ elif st.session_state.page == "results":
                              T["disc_mep"]: "mep",
                              T["disc_acc"]: "accessibility",
                              T["disc_conf"]: "conflict"}
-                    _flt_label = st.radio(
-                        "filter", options=list(_fopt.keys()),
-                        horizontal=True, label_visibility="collapsed", key="find_flt")
+                    _opts_f = list(_fopt.keys())
+                    _flt_label = st.pills(
+                        "filter", options=_opts_f, selection_mode="single",
+                        default=_opts_f[0], label_visibility="collapsed",
+                        key="find_flt_pills") or _opts_f[0]
                     _fid = _fopt[_flt_label]
 
                     _is_conflict_tab = (_fid == "conflict")
@@ -2464,9 +2415,11 @@ elif st.session_state.page == "results":
                             T.get("view_by_location", "按位置聚合"): "location",
                             T.get("view_list", "原始逐条"): "list",
                         }
-                        _vlabel = st.radio(
-                            "view", options=list(_vopt.keys()),
-                            horizontal=True, label_visibility="collapsed", key="iss_view")
+                        _opts_v = list(_vopt.keys())
+                        _vlabel = st.pills(
+                            "view", options=_opts_v, selection_mode="single",
+                            default=_opts_v[0], label_visibility="collapsed",
+                            key="iss_view_pills") or _opts_v[0]
                         _view_mode = _vopt[_vlabel]
 
                     # 3D 反向联动：点击构件 → 高亮对应房间的问题
@@ -2682,6 +2635,56 @@ elif st.session_state.page == "results":
                 }), hide_index=True, height=260, use_container_width=True)
 
     with _tb4:
+        st.markdown(_sec_head(T["export_t"], C["text"]), unsafe_allow_html=True)
+
+        dc3, dc4 = st.columns(2)
+        with dc3:
+            report_html = generate_report(annotated_by_floor, all_issues, civil_r, eee_r, building_r, structural_r, mep_r, conflicts, STD_META,
+                                          predictive_r=predictive_r, predictive_ranking=predictive_ranking,
+                                          predictive_monitor=predictive_monitor)
+            st.download_button(T["dl_report"], data=report_html, file_name="archcheck_report.html", mime="text/html", width="stretch")
+            import openpyxl
+            _tlm = {"civil": T["disc_civil"], "eee": T["disc_eee"], "building": T["disc_bld"],
+                    "structural": T["disc_str"], "mep": T["disc_mep"], "conflict": T["disc_conf"]}
+            _wb = openpyxl.Workbook()
+            _ws = _wb.active
+            _ws.title = "Review"
+            _ws.append([T["col_rule"], T["col_title"], T["s_disc"], T["col_sev"],
+                        T["col_floor"], T["loc"], T["ref"], T["col_status"], T["review_evid"]])
+            for _iss in all_issues:
+                _ws.append([_xlsx_safe(_iss.get("rule_id", "")),
+                            _xlsx_safe(_iss.get("title", "")),
+                            _tlm.get(_iss.get("type", ""), _iss.get("type", "")),
+                            _xlsx_safe(_iss.get("severity", "")),
+                            _xlsx_safe(_iss.get("floor_name", "")),
+                            _xlsx_safe(_iss.get("location", "")),
+                            _xlsx_safe(_iss.get("code_ref", "")),
+                            _xlsx_safe(_iss.get("review_status", "")),
+                            _xlsx_safe((_iss.get("review_evidence", "") or "")[:120])])
+            _ssheet = _wb.create_sheet(T["excel_summary_sheet"], 0)
+            _ssheet.append([T["col_rule"], T["col_title"], T["col_sev"],
+                            T["col_count"], T["report_distribution"]])
+            for _c in engine.aggregate_issues(all_issues, group_by="rule"):
+                _ssheet.append([_xlsx_safe(_c["rule_id"]), _xlsx_safe(_c["title"]),
+                                _xlsx_safe(_c["severity"]), _c["count"],
+                                _xlsx_safe(" · ".join(f"{fl}×{n}"
+                                                      for fl, n in _c["by_floor"].items()))])
+            _xb = io.BytesIO()
+            _wb.save(_xb)
+            st.download_button(T["dl_excel"], data=_xb.getvalue(), file_name="archcheck_results.xlsx",
+                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
+        with dc4:
+            if st.button(T["new_review"], width="stretch"):
+                goto("upload")
+                st.session_state.uploaded_image = None
+                st.session_state.civil_results = []
+                st.session_state.eee_results = []
+                st.session_state.building_results = []
+                st.session_state.structural_results = []
+                st.session_state.mep_results = []
+                st.session_state.conflicts = []
+                st.session_state.all_issues = []
+                st.rerun()
         # ---- ⑥ Reasoner — LLM narrative / coordination ----
         st.markdown(_sec_head(T["sec_narrative"], C["green"]), unsafe_allow_html=True)
         ai_exp = st.expander(f"🤖 {T['ai_report_t']}")
