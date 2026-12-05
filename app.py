@@ -113,10 +113,10 @@ st.markdown(f"""<style>
     padding:8px; background:#FFFFFF;
 }}
 .aicher-card {{
-    background:#FFFFFF; border:1px solid {C["border"]}; border-radius:4px;
-    padding:20px; transition: box-shadow 0.15s;
+    background:#FFFFFF; border:1px solid {C["border"]}; border-radius:8px;
+    padding:20px; transition: border-color 0.15s;
 }}
-.aicher-card:hover {{ box-shadow: 0 2px 12px rgba(0,0,0,0.06); }}
+.aicher-card:hover {{ border-color:{C["silver"]}66; }}
 .aicher-feature-icon {{
     width:40px; height:40px; border-radius:4px; display:flex;
     align-items:center; justify-content:center; font-size:24px;
@@ -126,7 +126,7 @@ st.markdown(f"""<style>
     background:#FFFFFF; border-right:1px solid {C["border"]};
 }}
 .stButton > button {{
-    border-radius:4px; font-weight:600; letter-spacing:0.02em;
+    border-radius:6px; font-weight:600; letter-spacing:0.02em;
     border:1px solid {C["border"]}; transition: all 0.15s;
 }}
 .stButton > button[kind="primary"] {{
@@ -150,7 +150,7 @@ div[data-testid="stStatus"] {{
 }}
 .issue-card {{
     background:#FFFFFF; border:1px solid {C["border"]};
-    border-radius:2px; padding:14px 18px; margin-bottom:8px;
+    border-radius:8px; padding:14px 18px; margin-bottom:8px;
 }}
 .issue-card.civil    {{ border-left:4px solid {C["blue"]}; }}
 .issue-card.eee      {{ border-left:4px solid {C["orange"]}; }}
@@ -189,7 +189,7 @@ div[data-testid="stTabs"] button {{
     font-weight:600;
 }}
 .agent-card {{
-    background:#FFFFFF; border:1px solid {C["border"]}; border-radius:4px;
+    background:#FFFFFF; border:1px solid {C["border"]}; border-radius:8px;
     padding:24px; transition: box-shadow 0.15s;
 }}
 .flow-node {{
@@ -200,11 +200,11 @@ div[data-testid="stTabs"] button {{
     color:{C["silver"]}; font-size:21px; display:flex; align-items:center;
 }}
 .tech-card {{
-    background:#FFFFFF; border:1px solid {C["border"]}; border-radius:4px;
+    background:#FFFFFF; border:1px solid {C["border"]}; border-radius:8px;
     padding:20px; text-align:center;
 }}
 .roadmap-card {{
-    background:#FFFFFF; border:1px solid {C["border"]}; border-radius:4px;
+    background:#FFFFFF; border:1px solid {C["border"]}; border-radius:8px;
     padding:16px;
 }}
 .std-pill {{
@@ -220,10 +220,10 @@ div[data-testid="stTabs"] button {{
 }}
 /* Global typography scale (2026-11-24): everything one notch larger */
 html, body {{ font-size:16px; }}
-[data-testid="stMarkdownContainer"] p {{ font-size:15.5px; line-height:1.75; }}
-[data-testid="stMarkdownContainer"] li {{ font-size:15.5px; }}
-[data-testid="stCaptionContainer"] p, .stCaption {{ font-size:13.5px; }}
-[data-testid="stSidebar"] p {{ font-size:15px; }}
+[data-testid="stMarkdownContainer"] p {{ font-size:14.5px; line-height:1.7; }}
+[data-testid="stMarkdownContainer"] li {{ font-size:14.5px; }}
+[data-testid="stCaptionContainer"] p, .stCaption {{ font-size:12.5px; }}
+[data-testid="stSidebar"] p {{ font-size:14.5px; }}
 [data-testid="stSidebar"] label {{ font-size:15px !important; }}
 [data-testid="stSidebar"] [role="radiogroup"] label p {{ font-size:15.5px !important; font-weight:600; }}
 [data-testid="stMetricValue"] {{ font-size:28px; }}
@@ -323,8 +323,8 @@ def _trace_line(ev):
 def _sec_head(label, color):
     """Section heading: thin colour bar + plain label (no legacy numbering)."""
     return (f'<div style="display:flex;align-items:center;gap:10px;margin:24px 0 12px;">'
-            f'<span style="width:3px;height:18px;background:{color};border-radius:2px;"></span>'
-            f'<span style="font-size:20px;font-weight:700;color:{C["text"]};">{label}</span></div>')
+            f'<span style="width:3px;height:20px;background:{color};border-radius:2px;"></span>'
+            f'<span style="font-size:22px;font-weight:700;color:{C["text"]};">{label}</span></div>')
 
 
 def _assign_results(aligned):
@@ -1361,11 +1361,11 @@ elif st.session_state.page == "home":
     def _home_card(icon, color, title, desc):
         return (
             f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
-            f'padding:22px 22px 20px;height:100%;border-top:3px solid {color};">'
-            f'<div style="width:42px;height:42px;border-radius:6px;background:{color}14;'
-            f'display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:12px;">{icon}</div>'
-            f'<div style="font-size:17px;font-weight:700;color:{C["text"]};margin-bottom:6px;">{title}</div>'
-            f'<div style="font-size:14px;color:{C["muted"]};line-height:1.65;">{desc}</div></div>'
+            f'padding:20px;height:100%;">'
+            f'<div style="width:36px;height:36px;border-radius:8px;background:{color}10;'
+            f'display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:10px;">{icon}</div>'
+            f'<div style="font-size:16px;font-weight:700;color:{C["text"]};margin-bottom:4px;">{title}</div>'
+            f'<div style="font-size:13.5px;color:{C["muted"]};line-height:1.6;">{desc}</div></div>'
         )
 
     # ---- hero ----
@@ -2244,7 +2244,7 @@ elif st.session_state.page == "results":
                     _render_trace(iss, f"{key_prefix}_{rule_id}_{idx}_{j}")
 
     def _render_summary_bar(summary):
-        """渲染顶部审查总览条。"""
+        """渲染顶部审查总览：KPI 卡片行（无装饰，数字为主）。"""
         high = summary["high_count"]
         med = summary["medium_count"]
         low = summary["low_count"]
@@ -2253,21 +2253,24 @@ elif st.session_state.page == "results":
         real_rules = summary["real_rule_count"]
         real_count = summary["real_violations"]
 
+        _kpis = [
+            (high, "高危", C["red"]),
+            (med, "中等", C["orange"]),
+            (low, "轻微", C["silver"]),
+            (missing_rules, "数据缺失（类）", "#8a6d00"),
+            (real_rules, "判定规则（类）", C["blue"]),
+        ]
+        _cards = "".join(
+            f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
+            f'padding:12px 16px;">'
+            f'<div style="font-size:30px;font-weight:800;color:{_col};line-height:1.1;">{_val}</div>'
+            f'<div style="font-size:12.5px;color:{C["silver"]};margin-top:2px;">{_lab}</div></div>'
+            for _val, _lab, _col in _kpis)
         st.markdown(
-            f'<div style="background:linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);'
-            f'border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;'
-            f'margin-bottom:14px;">'
-            f'<div style="font-size:14px;font-weight:700;color:#1e293b;margin-bottom:8px;">'
-            f'📋 {T.get("review_overview", "审查总览")}</div>'
-            f'<div style="display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13px;align-items:center;">'
-            f'<span style="color:{C["red"]};font-weight:600;">🔴 高 {high}</span>'
-            f'<span style="color:{C["orange"]};font-weight:500;">🟠 中 {med}</span>'
-            f'<span style="color:#65a30d;font-weight:500;">🟢 低 {low}</span>'
-            f'<span style="color:#64748b;margin-left:8px;">共 {real_rules} 类 · {real_count} 处</span>'
-            f'</div>'
-            f'<div style="margin-top:8px;font-size:12px;color:#94a3b8;">'
-            f'⚪ 数据缺失：{missing_rules} 类规则缺少字段 · 未检查：{nc_rules} 类规则</div>'
-            f'</div>',
+            f'<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;'
+            f'margin-bottom:6px;">{_cards}</div>'
+            f'<div style="font-size:12.5px;color:{C["silver"]};margin-bottom:10px;">'
+            f'共 {real_count} 处问题 · 未检查 {nc_rules} 类规则</div>',
             unsafe_allow_html=True)
 
     def _render_conflict_section(conflicts, compact=False):
