@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") {
+      document.documentElement.classList.add("embed");
+    }
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
@@ -85,8 +90,9 @@
     .hint { position: absolute; top: 60px; left: 20px; z-index: 10;
       font-size: 11.5px; color: #8fa1bb; line-height: 1.6;
       background: rgba(20,24,34,.7); padding: 8px 12px; border-radius: 5px; max-width: 260px; }
-    /* Embedded review view: keep only the controls that are actually used. */
-    #toggle-hint, #view-bar, #hint, .file-btn { display: none !important; }
+    /* Embedded review view only: keep just the controls that are used there.
+       Directly opening /viewer/ keeps the full toolbar. */
+    .embed #toggle-hint, .embed #view-bar, .embed #hint, .embed .file-btn { display: none !important; }
   </style>
   <script type="module" crossorigin src="/viewer/assets/index-DnBPxvxU.js"></script>
 </head>

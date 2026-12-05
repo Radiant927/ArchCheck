@@ -445,7 +445,7 @@
     const sep = state.viewerBase.includes("?") ? "&" : "?";
     state.viewerReady = false;
     state.pendingHighlight = null;
-    viewerEl.src = state.viewerBase + sep + "ifc=" + encodeURIComponent(ifcUrl);
+    viewerEl.src = state.viewerBase + sep + "ifc=" + encodeURIComponent(ifcUrl) + "&embed=1";
     viewerEl.classList.remove("hidden");
     $("#vempty").classList.add("hidden");
     setVStatus("模型加载中…");
@@ -494,6 +494,7 @@
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let buf = "";
+    let gotTerminal = false; // final result envelope OR explicit error event
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -509,9 +510,17 @@
         try { evt = JSON.parse(payload); } catch (e) { continue; }
         if (evt.event === "trace") handlers.onTrace && handlers.onTrace(evt);
         else if (evt.event === "stage") handlers.onStage && handlers.onStage(evt);
-        else if (evt.event === "error") handlers.onError && handlers.onError(evt.error || "未知错误");
-        else if (typeof evt.ok === "boolean") handlers.onFinal && handlers.onFinal(evt);
+        else if (evt.event === "error") {
+          gotTerminal = true;
+          handlers.onError && handlers.onError(evt.error || "未知错误");
+        } else if (typeof evt.ok === "boolean") {
+          gotTerminal = true;
+          handlers.onFinal && handlers.onFinal(evt);
+        }
       }
+    }
+    if (!gotTerminal) {
+      throw new Error("连接中断：未收到完整结果，请重试。");
     }
   }
 

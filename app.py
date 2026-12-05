@@ -51,6 +51,13 @@ def _safe_filename(name):
     """Windows-safe file stem (floor names may contain '?' and friends)."""
     return str(name).translate(_DEL).strip() or 'floor'
 
+
+def _xlsx_safe(v):
+    """Neutralise spreadsheet formulas from model/user-derived text."""
+    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + v
+    return v
+
 # 预启动 3D viewer 的静态文件服务（app 启动时就起好，避免懒加载导致 404）
 VIEWER_SERVER = get_server(port=8765)
 VIEWER_BASE = VIEWER_SERVER.base_url + "/viewer"
@@ -62,7 +69,7 @@ st.set_page_config(
     page_title="ArchCheck — Building Plan Review",
     page_icon="🏗️",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 # GLOBAL CSS
@@ -1372,9 +1379,9 @@ elif st.session_state.page == "home":
     st.markdown(
         f'<div style="text-align:center;padding:26px 0 8px;">'
         f'<div class="aicher-label" style="margin-bottom:14px;">{T["home_eyebrow"]}</div>'
-        f'<div style="font-size:82px;font-weight:800;letter-spacing:-1.5px;color:{C["text"]};line-height:1.05;">'
+        f'<div style="font-size:clamp(44px,9vw,82px);font-weight:800;letter-spacing:-1.5px;color:{C["text"]};line-height:1.05;">'
         f'ArchCheck</div>'
-        f'<div style="font-size:50px;font-weight:800;color:{C["blue"]};margin-top:12px;line-height:1.22;">'
+        f'<div style="font-size:clamp(26px,5vw,50px);font-weight:800;color:{C["blue"]};margin-top:12px;line-height:1.22;">'
         f'{T["home_title"]}</div>'
         f'<div style="max-width:880px;margin:20px auto 0;font-size:17.5px;color:{C["muted"]};'
         f'line-height:1.85;">{T["home_sub"]}</div></div>',
@@ -1438,7 +1445,7 @@ elif st.session_state.page == "home":
 elif st.session_state.page == "upload":
     st.markdown(
         f'<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:2px;">'
-        f'<span style="font-size:56px;font-weight:800;letter-spacing:-0.8px;color:{C["text"]};">ArchCheck</span>'
+        f'<span style="font-size:clamp(40px,7vw,56px);font-weight:800;letter-spacing:-0.8px;color:{C["text"]};">ArchCheck</span>'
         f'<span class="aicher-label" style="margin:0;">{T["sec_platform"]}</span></div>',
         unsafe_allow_html=True,
     )
@@ -1449,7 +1456,7 @@ elif st.session_state.page == "upload":
         unsafe_allow_html=True,
     )
     st.markdown(f"""<div style="max-width:960px;margin-bottom:8px;">
-    <div style="font-size:64px;font-weight:800;line-height:1.15;color:{C["text"]};">
+    <div style="font-size:clamp(34px,6vw,64px);font-weight:800;line-height:1.15;color:{C["text"]};">
     <span style="color:{C["blue"]};">{T["hero_3"]}</span>{T["hero_4"]}
     </div>
     <div style="margin-top:16px;font-size:20px;color:{C["muted"]};font-weight:300;line-height:1.55;">
@@ -1852,17 +1859,23 @@ elif st.session_state.page == "results":
             _ws.append([T["col_rule"], T["col_title"], T["s_disc"], T["col_sev"],
                         T["col_floor"], T["loc"], T["ref"], T["col_status"], T["review_evid"]])
             for _iss in all_issues:
-                _ws.append([_iss.get("rule_id", ""), _iss.get("title", ""),
+                _ws.append([_xlsx_safe(_iss.get("rule_id", "")),
+                            _xlsx_safe(_iss.get("title", "")),
                             _tlm.get(_iss.get("type", ""), _iss.get("type", "")),
-                            _iss.get("severity", ""), _iss.get("floor_name", ""),
-                            _iss.get("location", ""), _iss.get("code_ref", ""),
-                            _iss.get("review_status", ""), (_iss.get("review_evidence", "") or "")[:120]])
+                            _xlsx_safe(_iss.get("severity", "")),
+                            _xlsx_safe(_iss.get("floor_name", "")),
+                            _xlsx_safe(_iss.get("location", "")),
+                            _xlsx_safe(_iss.get("code_ref", "")),
+                            _xlsx_safe(_iss.get("review_status", "")),
+                            _xlsx_safe((_iss.get("review_evidence", "") or "")[:120])])
             _ssheet = _wb.create_sheet(T["excel_summary_sheet"], 0)
             _ssheet.append([T["col_rule"], T["col_title"], T["col_sev"],
                             T["col_count"], T["report_distribution"]])
             for _c in engine.aggregate_issues(all_issues, group_by="rule"):
-                _ssheet.append([_c["rule_id"], _c["title"], _c["severity"], _c["count"],
-                                " · ".join(f"{fl}×{n}" for fl, n in _c["by_floor"].items())])
+                _ssheet.append([_xlsx_safe(_c["rule_id"]), _xlsx_safe(_c["title"]),
+                                _xlsx_safe(_c["severity"]), _c["count"],
+                                _xlsx_safe(" · ".join(f"{fl}×{n}"
+                                                      for fl, n in _c["by_floor"].items()))])
             _xb = io.BytesIO()
             _wb.save(_xb)
             st.download_button(T["dl_excel"], data=_xb.getvalue(), file_name="archcheck_results.xlsx",
@@ -1938,7 +1951,7 @@ elif st.session_state.page == "results":
                 (_vdir / "rooms.json").write_text(
                     json.dumps(_collect_room_manifest(bdata), ensure_ascii=False),
                     encoding="utf-8")
-                _viewer_base = f"{VIEWER_BASE}/?ifc={_ifc_url}&session={_session}&lang={LANG}&v={_ver}"
+                _viewer_base = f"{VIEWER_BASE}/?ifc={_ifc_url}&session={_session}&lang={LANG}&v={_ver}&embed=1"
                 # 定位通过自定义组件参数直接转发给内层 viewer；
                 # 组件带稳定 key，重跑时不会重建 iframe。
                 _viewer_cmd = st.session_state.get("3d_cmd", "")

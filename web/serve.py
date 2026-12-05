@@ -63,11 +63,33 @@ def _mime(path_str):
     return MIME_MAP.get(ext.lower(), "application/octet-stream")
 
 
+def _safe_under(root, sub):
+    """Resolve ``sub`` under ``root``, rejecting any escape.
+
+    Blocks Windows backslash / drive-letter / UNC tricks and ``..`` traversal,
+    then verifies the resolved path really lives under the root.
+    """
+    sub = (sub or "").replace("\\", "/")
+    if (not sub or sub.startswith("/") or ":" in sub
+            or any(seg in ("..", "") for seg in sub.split("/"))):
+        raise ValueError("bad path")
+    base = root.resolve()
+    target = (base / sub).resolve()
+    if target != base and base not in target.parents:
+        raise ValueError("path escapes root")
+    return target
+
+
 class _Handler(SimpleHTTPRequestHandler):
     """URL 路由：
     /viewer/* → VIEWER_DIR/*
     /ifc/*    → TMP_DIR/*
     """
+
+    def do_HEAD(self):
+        # Never expose directories through SimpleHTTPRequestHandler's default
+        # HEAD (it serves metadata relative to the process CWD).
+        self.send_error(405, "Method not allowed")
 
     def do_GET(self):
         path = urlparse(self.path).path
@@ -111,36 +133,35 @@ class _Handler(SimpleHTTPRequestHandler):
         if path == "/viewer" or path == "/viewer/":
             fs_path = VIEWER_DIR / "index.html"
         elif path.startswith("/viewer/"):
-            sub = path[len("/viewer/"):]
-            # 防目录穿越
-            if ".." in sub or sub.startswith("/"):
+            try:
+                fs_path = _safe_under(VIEWER_DIR, path[len("/viewer/"):])
+            except ValueError:
                 self.send_error(400, "Bad path")
                 return
-            fs_path = VIEWER_DIR / sub
             if fs_path.is_dir():
                 fs_path = fs_path / "index.html"
         elif path == "/vr" or path == "/vr/":
             fs_path = VR_DIR / "index.html"
         elif path.startswith("/vr/"):
-            sub = path[len("/vr/"):]
-            if ".." in sub or sub.startswith("/"):
+            try:
+                fs_path = _safe_under(VR_DIR, path[len("/vr/"):])
+            except ValueError:
                 self.send_error(400, "Bad path")
                 return
-            fs_path = VR_DIR / sub
             if fs_path.is_dir():
                 fs_path = fs_path / "index.html"
         elif path.startswith("/vr-assets/"):
-            sub = path[len("/vr-assets/"):]
-            if ".." in sub or sub.startswith("/"):
+            try:
+                fs_path = _safe_under(VR_ASSETS_DIR, path[len("/vr-assets/"):])
+            except ValueError:
                 self.send_error(400, "Bad path")
                 return
-            fs_path = VR_ASSETS_DIR / sub
         elif path.startswith("/ifc/"):
-            sub = path[len("/ifc/"):]
-            if ".." in sub or sub.startswith("/"):
+            try:
+                fs_path = _safe_under(TMP_DIR, path[len("/ifc/"):])
+            except ValueError:
                 self.send_error(400, "Bad path")
                 return
-            fs_path = TMP_DIR / sub
         else:
             self.send_error(404, "Not found")
             return
@@ -168,10 +189,11 @@ class _Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def end_headers_with_cors(self):
-        # 只开放跨域，不设 COOP/COEP —— 一旦 crossOriginIsolated=true，
-        # web-ifc 会走多线程 wasm 路径（web-ifc-mt.worker.js），而该文件
-        # npm 包未提供，会导致模型加载卡死。保持单线程 wasm 路径。
-        self.send_header("Access-Control-Allow-Origin", "*")
+        # 不设 COOP/COEP —— 一旦 crossOriginIsolated=true，web-ifc 会走
+        # 多线程 wasm 路径（web-ifc-mt.worker.js），该文件 npm 包未提供，
+        # 会导致模型加载卡死。保持单线程 wasm 路径。
+        # 同理不再发送 Access-Control-Allow-Origin:*（同源 iframe 不需要，
+        # 放开反而允许任意网页跨源读取本机文件）。
         self.end_headers()
 
     def log_message(self, format, *args):

@@ -1,8 +1,14 @@
 import io
 import base64
+import html as _html
 from datetime import datetime
 from core.config import C
 from core import i18n
+
+def _e(v):
+    """Escape any model-sourced value before it enters the report HTML."""
+    return _html.escape("" if v is None else str(v), quote=True)
+
 
 def generate_report(images_by_floor, all_issues, civil_r, eee_r, building_r, structural_r, mep_r, conflicts, std_meta,
                     predictive_r=None, predictive_ranking=None, predictive_monitor=None):
@@ -20,10 +26,11 @@ def generate_report(images_by_floor, all_issues, civil_r, eee_r, building_r, str
         buf = io.BytesIO()
         img.save(buf, format="PNG")
         img64 = base64.b64encode(buf.getvalue()).decode()
-        floors_html += f'<h3>{fname}</h3><div class="img-box"><img src="data:image/png;base64,{img64}" alt="{fname}"></div>'
+        floors_html += (f'<h3>{_e(fname)}</h3><div class="img-box">'
+                        f'<img src="data:image/png;base64,{img64}" alt="{_e(fname)}"></div>')
 
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
-    std_label = f'{std_meta.get("flag","")} {std_meta.get("name","")}'
+    std_label = f'{_e(std_meta.get("flag",""))} {_e(std_meta.get("name",""))}'
     report_header = "ARCHCHECK · 审查报告" if i18n.LANG == "zh" else "ARCHCHECK · REPORT"
 
     def rows(items, cls):
@@ -38,17 +45,17 @@ def generate_report(images_by_floor, all_issues, civil_r, eee_r, building_r, str
                 rv = f'<span class="sev sev-mid">⚠️ {t["review_manual"]}</span>'
             floor_info = ""
             if iss.get("floor_name"):
-                floor_info = f' · <span style="color:{C["silver"]};font-size:12px;">{iss["floor_name"]}</span>'
+                floor_info = f' · <span style="color:{C["silver"]};font-size:12px;">{_e(iss["floor_name"])}</span>'
             evid = ""
             if iss.get("review_status") == "verified" and iss.get("review_evidence"):
                 evid = (f'<div class="meta" style="color:{C["green"]};">🔍 {t["review_evid"]}: '
-                        f'{iss["review_evidence"][:140]}</div>')
+                        f'{_e(iss["review_evidence"][:140])}</div>')
             out += (
                 f'<div class="card {cls}">'
-                f'<div class="title">{i}. {iss["title"]}'
+                f'<div class="title">{i}. {_e(iss["title"])}'
                 f'<span class="sev sev-{sc}">{sv_label}</span>{rv}{floor_info}</div>'
-                f'<div class="desc">{iss.get("description","")}</div>'
-                f'<div class="meta">{t["report_loc"]}: {iss.get("location","-")} | {t["report_ref"]}: {iss.get("code_ref","-")}</div>'
+                f'<div class="desc">{_e(iss.get("description",""))}</div>'
+                f'<div class="meta">{t["report_loc"]}: {_e(iss.get("location","-"))} | {t["report_ref"]}: {_e(iss.get("code_ref","-"))}</div>'
                 f'{evid}'
                 f'</div>'
             )
@@ -58,11 +65,11 @@ def generate_report(images_by_floor, all_issues, civil_r, eee_r, building_r, str
         out = ""
         for c in cards:
             sv_label, sc = sev_map.get(c.get("severity", "Medium"), ("?", "mid"))
-            dist = " · ".join(f"{fl}×{n}" for fl, n in c["by_floor"].items())
+            dist = " · ".join(f"{_e(fl)}×{n}" for fl, n in c["by_floor"].items())
             out += (
                 f'<div class="card">'
                 f'<span class="sev sev-{sc}">{sv_label}</span> '
-                f'<b>{c["rule_id"]}</b> · <span style="color:{C["muted"]};">{c["title"]}</span> '
+                f'<b>{_e(c["rule_id"])}</b> · <span style="color:{C["muted"]};">{_e(c["title"])}</span> '
                 f'<span style="float:right;font-family:monospace;">×{c["count"]}</span>'
                 f'<div class="meta">{t["report_distribution"]}: {dist or "—"}</div></div>')
         return out
@@ -83,8 +90,8 @@ def generate_report(images_by_floor, all_issues, civil_r, eee_r, building_r, str
         for r in ranking:
             med = r.get("median_failure_year")
             out += (
-                f'<div class="meta">#{r["rank"]} · {r["location"]}'
-                f' · {r.get("floor_name") or ""} · p={r["p_fail_cycle"]:.0%}'
+                f'<div class="meta">#{r["rank"]} · {_e(r["location"])}'
+                f' · {_e(r.get("floor_name") or "")} · p={r["p_fail_cycle"]:.0%}'
                 f' · median {med if med is not None else "—"}</div>')
         return out
 
@@ -110,10 +117,10 @@ def generate_report(images_by_floor, all_issues, civil_r, eee_r, building_r, str
         for i, c in enumerate(conflicts, 1):
             out += (
                 f'<div class="card cnf">'
-                f'<div class="title">{i}. {c["title"]}'
+                f'<div class="title">{i}. {_e(c["title"])}'
                 f'<span class="sev sev-high">{priority_label}</span></div>'
-                f'<div class="desc">{c.get("description","")}</div>'
-                f'<div class="meta">{t["report_loc"]}: {c.get("location","-")} | {c.get("related_issues","")}</div>'
+                f'<div class="desc">{_e(c.get("description",""))}</div>'
+                f'<div class="meta">{t["report_loc"]}: {_e(c.get("location","-"))} | {_e(c.get("related_issues",""))}</div>'
                 f'</div>'
             )
         return out
