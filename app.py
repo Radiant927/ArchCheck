@@ -3213,6 +3213,50 @@ elif st.session_state.page == "architecture":
         f'102 条规则 · 8 类算子 · 唯一判定源</span></div></div>',
         unsafe_allow_html=True)
 
+    # ---- Huawei Cloud deployment -------------------------------------------
+    st.markdown(_sec_head(T["arch_deploy_t"], C["red"]), unsafe_allow_html=True)
+    st.markdown(f'<div style="font-size:14px;color:{C["muted"]};margin:-4px 0 12px;">'
+                f'{T["arch_deploy_sub"]}</div>', unsafe_allow_html=True)
+
+    _res = [
+        (T["arch_res_1_t"], T["arch_res_1_d"]),
+        (T["arch_res_2_t"], T["arch_res_2_d"]),
+        (T["arch_res_3_t"], T["arch_res_3_d"]),
+        (T["arch_res_4_t"], T["arch_res_4_d"]),
+    ]
+    _res_html = "".join(
+        f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
+        f'padding:14px 16px;">'
+        f'<div style="font-size:15px;font-weight:700;color:{C["text"]};">{_t}</div>'
+        f'<div style="font-size:12.5px;color:{C["muted"]};margin-top:4px;line-height:1.55;">'
+        f'{_d}</div></div>'
+        for _t, _d in _res)
+    st.markdown(f'<div style="font-size:13px;font-weight:700;color:{C["silver"]};margin:2px 0 6px;">'
+                f'{T["arch_res_t"]}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;'
+                f'margin-bottom:14px;">{_res_html}</div>', unsafe_allow_html=True)
+
+    _steps = [T["arch_step_1"], T["arch_step_2"], T["arch_step_3"],
+              T["arch_step_4"], T["arch_step_5"]]
+    _rows = []
+    for _i, _s in enumerate(_steps):
+        _bt = "none" if _i == 0 else f'1px solid {C["border"]}'
+        _rows.append(
+            f'<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;'
+            f'border-top:{_bt};">'
+            f'<span style="flex:none;width:22px;height:22px;border-radius:50%;'
+            f'background:{C["text"]};color:#fff;font-size:12px;font-weight:700;'
+            f'display:flex;align-items:center;justify-content:center;">{_i + 1}</span>'
+            f'<span style="font-size:14px;color:{C["text"]};line-height:1.6;">{_s}</span></div>')
+    st.markdown(f'<div style="font-size:13px;font-weight:700;color:{C["silver"]};margin:2px 0 2px;">'
+                f'{T["arch_step_t"]}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div style="background:#fff;border:1px solid {C["border"]};border-radius:8px;'
+                f'padding:8px 18px;">{"".join(_rows)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div style="margin:10px 0 4px;background:{C["blue"]}08;'
+                f'border:1px solid {C["blue"]}25;border-radius:8px;padding:10px 14px;'
+                f'font-size:13px;color:{C["muted"]};">{T["arch_deploy_verify"]}</div>',
+                unsafe_allow_html=True)
+
     # ---- role roster (matches the deployed multi-agent wiring) ------------
     st.markdown(_sec_head(T["roster_t"], C["orange"]), unsafe_allow_html=True)
     st.markdown(
