@@ -3213,12 +3213,6 @@ elif st.session_state.page == "architecture":
         f'102 条规则 · 8 类算子 · 唯一判定源</span></div></div>',
         unsafe_allow_html=True)
 
-    # authority boundaries — one compact line (full detail lives in the docs)
-    st.markdown(
-        f'<div style="text-align:center;font-size:13.5px;color:{C["silver"]};'
-        f'margin:-2px 0 8px;">🛡 {T["arch_liab_line"]}</div>',
-        unsafe_allow_html=True)
-
     # ---- role roster (matches the deployed multi-agent wiring) ------------
     st.markdown(_sec_head(T["roster_t"], C["orange"]), unsafe_allow_html=True)
     st.markdown(
