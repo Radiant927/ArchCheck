@@ -110,10 +110,14 @@ class Orchestrator:
                  chat_tools: Optional[Callable] = None,
                  chat: Optional[Callable] = None,
                  max_steps: int = MAX_STEPS, timeout_s: float = TIMEOUT_S,
-                 on_event: Optional[Callable[[Dict[str, Any]], None]] = None):
+                 on_event: Optional[Callable[[Dict[str, Any]], None]] = None,
+                 standard: str = ""):
         self.store = store
         self.session_id = session_id
         self.lang = lang or config.DEFAULT_LANGUAGE
+        # Standard requested by the client ("cn"/"sg"); the deterministic
+        # fallback must honour it instead of the deployment default.
+        self.standard = standard if standard in ("cn", "sg") else ""
         self.ctx = tools.ToolContext(store, session_id, self.lang)
         self._chat_tools = chat_tools or llm.chat_tools
         # Plain (system, user) completion used by the specialist agents.
@@ -322,9 +326,10 @@ class Orchestrator:
                 "大模型服务暂不可用，且当前会话没有已加载的模型；请提供 IFC 模型链接后重试。",
                 stopped="llm_unavailable", degraded=True)
 
+        _std = self.standard if self.standard in ("cn", "sg") else config.DEFAULT_STANDARD
         reviewed = self._execute(
             "run_rule_check",
-            {"domain": "all", "standard": config.DEFAULT_STANDARD})
+            {"domain": "all", "standard": _std})
         if reviewed.get("ok"):
             self._execute("self_review", {}, forced=True)
         data = reviewed.get("data") or {}

@@ -56,6 +56,7 @@ def build_report(bdata: dict, results: dict, std_meta: dict,
         predictive_r=results.get("predictive_results"),
         predictive_ranking=results.get("predictive_ranking"),
         predictive_monitor=results.get("predictive_monitor"),
+        accessibility_r=results.get("accessibility_results"),
     )
 
 

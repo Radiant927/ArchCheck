@@ -6,6 +6,7 @@ import io
 import hashlib
 import html
 import json
+import threading
 import os
 import time
 import re
@@ -45,6 +46,9 @@ from web import portal_client
 from risk import csv_io as risk_csv
 
 _DEL = {ord(c): '_' for c in '\\/:*?"<>|'}
+
+
+_ENGINE_LOCK = threading.RLock()  # rulesets/language are process globals
 
 
 def _safe_filename(name):
@@ -394,7 +398,9 @@ def _conduct_remote_review(bdata):
         st.markdown(
             f'<span style="font-family:monospace;font-size:14px;color:{C["green"]};">'
             f'CORE | {T["agent_geometry_local"]}</span>', unsafe_allow_html=True)
-        local = run_full_review(bdata, record_judgments=True)
+        with _ENGINE_LOCK:
+            engine.set_standard(st.session_state.standard)
+            local = run_full_review(bdata, record_judgments=True)
         aligned = portal_client.align_results(local, runtime)
         if aligned is None:
             aligned = local
@@ -1283,7 +1289,9 @@ if st.session_state.review_loading:
             time.sleep(0.4)
             status.update(label=f'{T["status_loaded"]} — {n_floors} {floors_label}, {total_rooms} {rooms_label}, {total_zones} {zones_label}')
 
-            results = run_full_review(bdata, record_judgments=True)
+            with _ENGINE_LOCK:
+                engine.set_standard(st.session_state.standard)
+                results = run_full_review(bdata, record_judgments=True)
 
             # Per-floor agent logs
             for floor in bdata.get("floors", []):
@@ -2641,7 +2649,8 @@ elif st.session_state.page == "results":
         with dc3:
             report_html = generate_report(annotated_by_floor, all_issues, civil_r, eee_r, building_r, structural_r, mep_r, conflicts, STD_META,
                                           predictive_r=predictive_r, predictive_ranking=predictive_ranking,
-                                          predictive_monitor=predictive_monitor)
+                                          predictive_monitor=predictive_monitor,
+                                          accessibility_r=acc_r)
             st.download_button(T["dl_report"], data=report_html, file_name="archcheck_report.html", mime="text/html", width="stretch")
             import openpyxl
             _tlm = {"civil": T["disc_civil"], "eee": T["disc_eee"], "building": T["disc_bld"],

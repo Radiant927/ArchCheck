@@ -142,11 +142,12 @@ async def handler(payload: Dict[str, Any],
         if req.ifc_url and req.ifc_url not in req.message:
             message = f"{req.message}\n\nIFC 模型链接：{req.ifc_url}"
         if req.stream:
-            return _stream_agent(session_id, message, lang)
+            return _stream_agent(session_id, message, lang, req.standard or "")
         loop = asyncio.get_running_loop()
         try:
             result = await loop.run_in_executor(
-                None, _run_agent, session_id, message, lang, None)
+                None, _run_agent, session_id, message, lang, None,
+                req.standard or "")
         except orchestrator.OrchestratorError as exc:
             return fail("agent_step_limit", str(exc))
         return ok(session_id=session_id, **result)
@@ -218,17 +219,21 @@ async def handler(payload: Dict[str, Any],
               capabilities=["agent", "review", "status", "advice", "report"])
 
 
-def _run_agent(session_id: str, message: str, lang: str, on_event):
+def _run_agent(session_id: str, message: str, lang: str, on_event,
+               standard: str = ""):
     """Blocking ReAct run; executed in a thread so the event loop stays free.
     Multi-agent mode (config flag) adds the specialist analysts + reviewer."""
     orch = orchestrator.get_orchestrator(store, session_id, lang)
+    if standard in ("cn", "sg"):
+        orch.standard = standard
     orch.on_event = on_event
     if config.MULTI_AGENT_ENABLED and hasattr(orch, "run_multi"):
         return orch.run_multi(message)
     return orch.run(message)
 
 
-async def _stream_agent(session_id: str, message: str, lang: str):
+async def _stream_agent(session_id: str, message: str, lang: str,
+                        standard: str = ""):
     """SSE channel for the agent. A client disconnect stops the generator but
     never the worker: the run finishes and its JSONL trace still lands on disk."""
     loop = asyncio.get_running_loop()
@@ -239,7 +244,7 @@ async def _stream_agent(session_id: str, message: str, lang: str):
 
     def worker():
         try:
-            result = _run_agent(session_id, message, lang, on_event)
+            result = _run_agent(session_id, message, lang, on_event, standard)
             loop.call_soon_threadsafe(queue.put_nowait,
                                       {"event": "result", "result": result})
         except orchestrator.OrchestratorError as exc:
