@@ -1388,9 +1388,6 @@ elif st.session_state.page == "home":
     if _h3.button(T["home_cta_secondary"], width="stretch", key="home_arch"):
         goto("architecture")
         st.rerun()
-    st.markdown(
-        f'<div style="text-align:center;font-size:13.5px;color:{C["silver"]};margin:12px 0 4px;">'
-        f'🛡 {T["home_trust"]}</div>', unsafe_allow_html=True)
 
     # ---- 3-step flow ----
     st.markdown(_sec_head(T["home_flow_t"], C["blue"]), unsafe_allow_html=True)
